@@ -10,6 +10,7 @@ section. Buyers pay sellers directly, by bank transfer or cash on delivery.
 | Document | |
 |---|---|
 | [`docs/srs/SRS.md`](docs/srs/SRS.md) | Software Requirements Specification, Phase 1 (with the Phase 2 roadmap in Section 12) |
+| [`docs/srs/Zoovita_SRS.docx`](docs/srs/Zoovita_SRS.docx) | The same SRS as a Word document (78 pages, with diagrams) |
 
 ## Phases
 
