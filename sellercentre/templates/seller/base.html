@@ -44,7 +44,7 @@
       <a class="hbtn d-none d-lg-inline-flex" style="background:#fff;color:var(--teal);border:1px solid var(--line)" href="/seller/notifications/" aria-label="Notifications"><i class="bi bi-bell"></i>{% if unread_count %}<span class="dot"></span>{% endif %}</a>
     </div>
   </div>
-  {% if shop.status != 'approved' %}<div class="note note-warn mb-3"><i class="bi bi-hourglass-split"></i> Your shop is <b>{{ shop.get_status_display|lower }}</b>{% if shop.status_note %}: {{ shop.status_note }}{% endif %}. It is published once Compliance approves it and your subscription is active.</div>
+  {% if shop.status != 'approved' %}<div class="note note-warn mb-3"><i class="bi bi-hourglass-split"></i> Shop status: <b>{{ shop.get_status_display }}</b>{% if shop.status_note %}: {{ shop.status_note }}{% endif %}. <span>It is published once Compliance approves it and your subscription is active.</span></div>
   {% elif not shop.is_live %}<div class="note note-coral mb-3"><i class="bi bi-eye-slash"></i> Your listings are hidden because your subscription is not active. <a href="/seller/shop/subscription/">Renew</a></div>{% endif %}
   {% include "zv/messages.html" %}
   {% block content %}{% endblock %}

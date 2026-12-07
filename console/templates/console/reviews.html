@@ -1,0 +1,12 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}Reviews{% endblock %}
+{% block heading %}Reviews{% endblock %}
+{% block sub %}<div class="small text-muted">Only buyers with a delivered order can review. Hide abusive or off-topic reviews (FR-105)</div>{% endblock %}
+{% block content %}
+<nav class="nav-tabs-zv"><a href="?tab=all" class="{% if tab == 'all' %}active{% endif %}">All</a><a href="?tab=low" class="{% if tab == 'low' %}active{% endif %}">Low ratings</a><a href="?tab=hidden" class="{% if tab == 'hidden' %}active{% endif %}">Hidden</a></nav>
+<div class="row g-3">{% for r in reviews %}<div class="col-lg-6"><div class="zcard zcard-pad h-100 {% if r.is_hidden %}opacity-75{% endif %}">
+  <div class="d-flex justify-content-between gap-2"><div><b>{{ r.order.buyer.display_name }}</b> on <a href="/console/shops/{{ r.order.shop.pk }}/">{{ r.order.shop.name }}</a><div class="small text-muted"><a href="/console/orders/{{ r.order.reference }}/">{{ r.order.reference }}</a> · {{ r.created_at|date:"d M Y" }}</div></div><div class="text-end small nw"><span class="stars"><i class="bi bi-star-fill"></i> {{ r.shop_rating }}</span> shop<div>{{ r.product_rating }}/5 products</div></div></div>
+  <p class="my-2">{{ r.text|default:"(no text)" }}</p>{% if r.shop_reply %}<div class="note note-mint small mb-2"><b>Shop reply:</b> {{ r.shop_reply }}</div>{% endif %}
+  <form method="post" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="review" value="{{ r.pk }}">{% if r.is_hidden %}<span class="tag tag-grey align-self-center me-auto">Hidden</span><button class="btn btn-soft btn-sm" name="action" value="show">Show again</button>{% else %}<input class="form-control form-control-sm" name="note" placeholder="Reason to hide"><button class="btn btn-danger-soft btn-sm" name="action" value="hide">Hide</button>{% endif %}</form>
+</div></div>{% empty %}<div class="col-12"><div class="zcard zcard-pad text-muted small text-center">No reviews.</div></div>{% endfor %}</div>
+{% endblock %}

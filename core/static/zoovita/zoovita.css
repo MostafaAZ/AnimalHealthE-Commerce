@@ -211,3 +211,11 @@ h1,h2,h3,h4,.fw-800{font-weight:800;letter-spacing:-.02em}
 .auth-card{width:100%;max-width:460px}
 .print-only{display:none}
 @media print{.no-print,.sidebar,.bottom-nav,.zv-header{display:none!important}.print-only{display:block}body{background:#fff}}
+/* Console: the staff application wears ink, so it is never mistaken for a shop. */
+.sidebar.console{background:var(--ink)}
+.sidebar.console a.nl:hover{background:#2A3B38}
+.sidebar.console a.nl.active{background:var(--cream);color:var(--ink)}
+.sidebar.console .nav-sec{color:#A9C3BC}
+.ctry-pill{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.rule-cell input{width:104px;padding-inline:.55rem}
+.hash{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--faint)}

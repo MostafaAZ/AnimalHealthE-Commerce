@@ -117,17 +117,22 @@ def _wild(key):
     return None
 
 
+def _iso(value):
+    """Keep a Latin name or code in one piece inside Arabic text (Unicode isolate)."""
+    return "\u2068" + value + "\u2069" if LATIN.search(value) or NUM.search(value) else value
+
+
 def _slot(value):
     """Arabic for what fills a slot: a listed word, a list of them, or as is."""
     if not LATIN.search(value):
-        return value
+        return _iso(value) if NUM.search(value) and not re.search(r"[\u0600-\u06FF]", value) else value
     found = lookup(value)
     if found is None and (", " in value or " and " in value):
         items = re.split(r",? and |, ", value)
         out = [lookup(i) for i in items]
         if any(out):
-            return "، ".join(o or i for o, i in zip(out, items))
-    return found or value
+            return "، ".join(o or _iso(i) for o, i in zip(out, items))
+    return found or _iso(value)
 
 
 def _phrase(key):
@@ -140,7 +145,7 @@ def _phrase(key):
             parts = key.split(sep)
             out = [lookup(p) for p in parts]
             if any(out):
-                return sep.join(o or p for o, p in zip(out, parts))
+                return sep.join(o or _iso(p) for o, p in zip(out, parts))
     # "· lot X" and "Vaccines ·" keep the separator around the translated part.
     for edge in ("· ",):
         if key.startswith(edge) and len(key) > 2:

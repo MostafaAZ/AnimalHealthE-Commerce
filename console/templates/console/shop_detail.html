@@ -1,0 +1,35 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block heading %}{{ s.name }}{% endblock %}
+{% block sub %}<div class="small text-muted d-flex flex-wrap gap-2 align-items-center"><span class="ctry-pill">{{ s.country.flag }} {{ s.country.name }}</span>{% status_tag s.status s.get_status_display %}{% if s.is_live %}<span class="tag tag-ok">Live</span>{% endif %}{% if rating %}<span class="stars"><i class="bi bi-star-fill"></i> {{ rating }}</span>{% endif %}<span>{{ s.legal_name }}</span></div>{% endblock %}
+{% block actions %}{% if s.is_live %}<a class="btn btn-ghost btn-sm" href="/s/{{ s.slug }}/" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Public page</a>{% endif %}<a class="btn btn-ghost btn-sm" href="/console/shops/"><i class="bi bi-arrow-left"></i> Shops</a>{% endblock %}
+{% block content %}
+{% if s.status_note %}<div class="note note-warn mb-3"><i class="bi bi-info-circle"></i> {{ s.status_note }}</div>{% endif %}
+<div class="row g-3">
+<div class="col-xl-7">
+  <section class="zcard mb-3"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">Licences and documents</h2></div>
+  <div class="table-wrap"><table class="table table-zv"><thead><tr><th>Document</th><th>Number</th><th>Expiry</th><th>Status</th></tr></thead><tbody>
+  {% for d in docs %}<tr><td style="min-width:170px"><a href="/console/shops/docs/{{ d.pk }}/" target="_blank"><i class="bi bi-file-earmark-text"></i> {{ d.get_doc_type_display }}</a></td><td>{{ d.number }}</td><td class="nw">{{ d.expiry|date:"d M Y"|default:"–" }}</td><td>{% status_tag d.review_status d.get_review_status_display %}{% if d.note %}<div class="small text-muted">{{ d.note }}</div>{% endif %}
+  <form method="post" class="d-flex flex-wrap gap-1 mt-2" style="max-width:260px">{% csrf_token %}<input type="hidden" name="doc" value="{{ d.pk }}"><button class="btn btn-soft btn-sm" name="action" value="doc_ok" title="Approve"><i class="bi bi-check-lg"></i></button><input class="form-control form-control-sm" name="note" placeholder="Reason to reject" style="min-width:110px"><button class="btn btn-danger-soft btn-sm" name="action" value="doc_reject" title="Reject"><i class="bi bi-x-lg"></i></button></form></td></tr>
+  {% empty %}<tr><td colspan="4" class="small text-muted p-3">No documents.</td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Decision</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="decide"><input class="form-control mb-2" name="note" placeholder="Note the seller sees (required except to approve)">
+    <div class="d-flex flex-wrap gap-2">{% if s.status != 'approved' %}<button class="btn btn-zv" name="decision" value="approved"><i class="bi bi-check2-circle"></i> {% if s.status == 'suspended' %}Reinstate{% else %}Approve{% endif %}</button>{% endif %}
+    {% if s.status == 'applied' or s.status == 'more_info' %}<button class="btn btn-ghost" name="decision" value="more_info">Ask for more information</button><button class="btn btn-danger-soft" name="decision" value="rejected">Reject</button>{% endif %}
+    {% if s.status == 'approved' %}<button class="btn btn-danger-soft" name="decision" value="suspended"><i class="bi bi-slash-circle"></i> Suspend shop</button>{% endif %}</div></form>
+    <p class="small text-muted mt-2 mb-0">A shop goes live once approved and its subscription is paid. A suspended shop and all its listings disappear from buyers at once.</p></section>
+  <section class="zcard mb-3" id="listings"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">Listings ({{ listings|length }})</h2><p class="small text-muted m-0">Hide a listing that breaks the rules. The seller is told why.</p></div>
+  <div class="table-wrap" style="max-height:480px;overflow:auto"><table class="table table-zv"><tbody>
+  {% for l in listings %}<tr><td><span class="fw-bold">{{ l.product.name_en }}</span>{% if l.product.rx_only %} <span class="tag tag-rx">Rx</span>{% endif %}<div class="small text-muted">{{ l.price|money:s.country }}{% if l.hidden_reason %} · hidden: {{ l.hidden_reason }}{% endif %}</div></td>
+  <td class="text-end"><form method="post" class="d-flex gap-1 justify-content-end">{% csrf_token %}<input type="hidden" name="listing" value="{{ l.pk }}">{% if l.is_active %}<input class="form-control form-control-sm" name="note" placeholder="Reason" style="max-width:150px"><button class="btn btn-danger-soft btn-sm" name="action" value="hide">Hide</button>{% else %}<button class="btn btn-soft btn-sm" name="action" value="restore">Restore</button>{% endif %}</form></td></tr>
+  {% empty %}<tr><td class="small text-muted p-3">No listings yet.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+<div class="col-xl-5">
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Company</h2><dl class="kv small mb-0"><dt>Legal name</dt><dd>{{ s.legal_name }}</dd><dt>CR no.</dt><dd>{{ s.cr_number }}</dd><dt>{{ s.country.tax_label }}</dt><dd>{{ s.tax_number|default:"–" }}</dd><dt>Area</dt><dd>{{ s.area|default:"–" }}</dd><dt>Payments</dt><dd>{% if s.accepts_bank %}Bank transfer{% endif %}{% if s.accepts_bank and s.accepts_cod %} · {% endif %}{% if s.accepts_cod %}Cash on delivery{% endif %}</dd><dt>Cold chain</dt><dd>{{ s.cold_chain|yesno:"Yes,No" }}</dd><dt>Warnings</dt><dd>{{ s.warnings }}</dd></dl></section>
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Team</h2>{% for m in team %}<div class="small py-1 border-bottom d-flex justify-content-between gap-2"><span><b>{{ m.user }}</b> · {{ m.user.email }}</span><span class="text-muted text-end">{{ m.role_labels|join:", " }}</span></div>{% endfor %}</section>
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Subscriptions</h2>{% for x in subs %}<div class="small py-1 border-bottom d-flex justify-content-between gap-2"><span><code>{{ x.reference }}</code> {{ x.plan.name }}{% if x.end %} · to {{ x.end|date:"d M Y" }}{% endif %}</span>{% status_tag x.status x.get_status_display %}</div>{% empty %}<p class="small text-muted m-0">None.</p>{% endfor %}</section>
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Delivery zones</h2>{% for z in zones %}<span class="chip me-1 mb-1">{{ z.area }} · {{ z.delivery_label }}</span>{% empty %}<p class="small text-muted m-0">None.</p>{% endfor %}</section>
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Recent orders</h2>{% for o in orders %}<div class="small py-1 border-bottom d-flex justify-content-between gap-2"><a href="/console/orders/{{ o.reference }}/">{{ o.reference }}</a><span>{% status_tag o.status o.get_status_display %}</span></div>{% empty %}<p class="small text-muted m-0">None.</p>{% endfor %}</section>
+  <section class="zcard zcard-pad"><h2 class="fs-5">History</h2>{% for a in log %}<div class="small py-1 border-bottom"><b>{{ a.action }}</b> · {{ a.user|default:"system" }} · {{ a.at|date:"d M Y H:i" }}<div class="text-muted">{{ a.summary }}</div></div>{% empty %}<p class="small text-muted m-0">No changes recorded.</p>{% endfor %}</section>
+</div></div>
+{% endblock %}

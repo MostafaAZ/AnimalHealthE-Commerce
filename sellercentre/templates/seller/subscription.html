@@ -3,7 +3,7 @@
 {% block heading %}Subscription{% endblock %}
 {% block content %}
 {% include "seller/shop_nav.html" %}
-{% if active %}<div class="note note-mint mb-3"><i class="bi bi-patch-check"></i> <b>{{ active.plan.name }}</b> plan, active until {{ active.end|date:"d M Y" }}. Using {{ usage.listings }}/{{ active.plan.listing_limit }} listings, {{ usage.deals }}/{{ active.plan.deal_limit }} deals and {{ usage.team }}/{{ active.plan.team_limit }} team members.</div>{% endif %}
+{% if active %}<div class="note note-mint mb-3"><i class="bi bi-patch-check"></i> <span>Your plan:</span> <b>{{ active.plan.name }}</b> · <span>active until {{ active.end|date:"d M Y" }}</span>. <span>Using {{ usage.listings }}/{{ active.plan.listing_limit }} listings, {{ usage.deals }}/{{ active.plan.deal_limit }} deals and {{ usage.team }}/{{ active.plan.team_limit }} team members.</span></div>{% endif %}
 <div class="row g-3 mb-3">{% for p in plans %}<div class="col-md-4"><div class="zcard zcard-pad h-100 d-flex flex-column {% if active.plan == p %}border-2{% endif %}" {% if active.plan == p %}style="border-color:var(--teal)"{% endif %}>
   <div class="small-caps text-coral">{{ p.name }}</div><div class="fs-3 fw-800">{{ p.fee|money:COUNTRY }}<span class="fs-6 text-muted fw-normal"> / month</span></div>
   <ul class="small text-muted ps-3 my-2"><li>{{ p.listing_limit }} active listings</li><li>{{ p.deal_limit }} active deals</li><li>{{ p.team_limit }} team members</li></ul>

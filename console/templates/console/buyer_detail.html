@@ -1,0 +1,39 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}{{ b.display_name }}{% endblock %}
+{% block heading %}{{ b.display_name }}{% endblock %}
+{% block sub %}<div class="small text-muted d-flex flex-wrap gap-2 align-items-center"><span class="ctry-pill">{{ b.country.flag }} {{ b.country.name }}</span>{% status_tag b.status b.get_status_display %}<span>{% if b.is_business %}{{ b.get_business_type_display }}{% else %}Individual buyer{% endif %} · joined {{ b.created_at|date:"d M Y" }}</span></div>{% endblock %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/console/buyers/"><i class="bi bi-arrow-left"></i> Buyers</a>{% endblock %}
+{% block content %}
+<div class="row g-3">
+<div class="col-xl-7">
+  <section class="zcard mb-3"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">Business documents</h2>{% if not docs %}<p class="small text-muted m-0 mt-1">No documents uploaded.</p>{% endif %}</div>
+  {% if docs %}<div class="table-wrap"><table class="table table-zv"><thead><tr><th>Document</th><th>Number</th><th>Expiry</th><th>Status</th></tr></thead><tbody>
+  {% for d in docs %}<tr><td style="min-width:170px"><a href="/console/buyers/docs/{{ d.pk }}/" target="_blank"><i class="bi bi-file-earmark-text"></i> {{ d.get_doc_type_display }}</a><div class="small text-muted">uploaded {{ d.uploaded_at|date:"d M Y" }}</div></td><td>{{ d.number }}</td><td class="nw">{{ d.expiry|date:"d M Y"|default:"–" }}</td><td>{% status_tag d.review_status d.get_review_status_display %}{% if d.note %}<div class="small text-muted">{{ d.note }}</div>{% endif %}
+  {% if can_decide %}<form method="post" class="d-flex flex-wrap gap-1 mt-2" style="max-width:260px">{% csrf_token %}<input type="hidden" name="doc" value="{{ d.pk }}"><button class="btn btn-soft btn-sm" name="action" value="doc_ok" title="Approve"><i class="bi bi-check-lg"></i></button><input class="form-control form-control-sm" name="note" placeholder="Reason to reject" style="min-width:110px"><button class="btn btn-danger-soft btn-sm" name="action" value="doc_reject" title="Reject"><i class="bi bi-x-lg"></i></button></form>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}</section>
+  {% if can_decide %}<section class="zcard zcard-pad mb-3"><h2 class="fs-5">Decision and permissions</h2>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="decide">
+    <div class="row g-2 mb-3">
+      <div class="col-sm-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="rx_permission" {% if b.rx_permission %}checked{% endif %}> <b>Prescription-only products</b><div class="small text-muted">Licensed clinic or pharmacy with a vet on record</div></label></div>
+      <div class="col-sm-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="business_only_permission" {% if b.business_only_permission %}checked{% endif %}> <b>Business-only products</b><div class="small text-muted">Bulk and professional packs</div></label></div>
+      <div class="col-sm-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="cold_chain_receiving" {% if b.cold_chain_receiving %}checked{% endif %}> <b>Cold-chain receiving</b><div class="small text-muted">Has a fridge at 2–8 °C to receive vaccines</div></label></div>
+      <div class="col-sm-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="cod_allowed" {% if b.cod_allowed %}checked{% endif %}> <b>Cash on delivery</b><div class="small text-muted">Refused deliveries so far: {{ b.refused_cod }}</div></label></div>
+    </div>
+    <input class="form-control mb-2" name="note" placeholder="Note the buyer sees (required to reject or suspend)" value="">
+    <div class="d-flex flex-wrap gap-2"><button class="btn btn-zv" name="decision" value="verified"><i class="bi bi-patch-check"></i> {% if b.status == 'verified' %}Save permissions{% else %}Verify{% endif %}</button>
+      {% if b.status != 'rejected' %}<button class="btn btn-danger-soft" name="decision" value="rejected">Reject</button>{% endif %}
+      {% if b.status != 'suspended' %}<button class="btn btn-ghost" name="decision" value="suspended"><i class="bi bi-slash-circle"></i> Suspend</button>{% else %}<button class="btn btn-ghost" name="decision" value="pending">Reinstate for review</button>{% endif %}</div>
+    <p class="small text-muted mt-2 mb-0">Rx and business-only permissions are removed when a buyer is not verified.</p>
+  </form></section>{% endif %}
+  <section class="zcard mb-3"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">Recent orders</h2></div><div class="table-wrap"><table class="table table-zv"><tbody>
+  {% for o in orders %}<tr><td><a class="fw-bold" href="/console/orders/{{ o.reference }}/">{{ o.reference }}</a><div class="small text-muted">{{ o.shop.name }}</div></td><td class="nw small">{{ o.placed_at|date:"d M Y" }}</td><td>{% status_tag o.status o.get_status_display %}</td><td class="text-end fw-bold">{{ o.total|money:b.country }}</td></tr>{% empty %}<tr><td class="small text-muted p-3">No orders yet.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+<div class="col-xl-5">
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Account</h2>
+    <dl class="kv small mb-0"><dt>Name</dt><dd>{{ b.user }}</dd><dt>Email</dt><dd>{{ b.user.email }}</dd><dt>Mobile</dt><dd>{{ b.user.mobile|default:"–" }}</dd>{% if b.is_business %}<dt>Business</dt><dd>{{ b.business_name }}</dd><dt>CR no.</dt><dd>{{ b.cr_number|default:"–" }}</dd>{% endif %}<dt>Consent</dt><dd>{{ b.consent_at|date:"d M Y H:i"|default:"–" }}</dd><dt>Sign-in</dt><dd>{% if b.user.is_locked %}<span class="tag tag-exp">Locked</span>{% else %}{{ b.user.last_login|date:"d M Y H:i"|default:"never" }}{% endif %}</dd></dl>
+    {% if b.user.is_locked and can_decide %}<form method="post" class="mt-2">{% csrf_token %}<button class="btn btn-soft btn-sm" name="action" value="unlock"><i class="bi bi-unlock"></i> Unlock account</button></form>{% endif %}
+    {% if b.status_note %}<div class="note note-warn small mt-3 mb-0">{{ b.status_note }}</div>{% endif %}</section>
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Addresses</h2>{% for a in addresses %}<div class="small py-1 border-bottom">{{ a.one_line }}</div>{% empty %}<p class="small text-muted m-0">None.</p>{% endfor %}</section>
+  <section class="zcard zcard-pad"><h2 class="fs-5">History</h2>{% for a in log %}<div class="small py-1 border-bottom"><b>{{ a.action }}</b> · {{ a.user|default:"system" }} · {{ a.at|date:"d M Y H:i" }}<div class="text-muted">{{ a.summary }}</div></div>{% empty %}<p class="small text-muted m-0">No changes recorded.</p>{% endfor %}</section>
+</div></div>
+{% endblock %}

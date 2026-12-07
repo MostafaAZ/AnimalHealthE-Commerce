@@ -1,7 +1,7 @@
 {% extends "seller/base.html" %}{% load zv %}
 {% block title %}Stock by expiry{% endblock %}
 {% block heading %}Stock by expiry{% endblock %}
-{% block actions %}<a class="btn btn-ghost btn-sm" href="?f={{ f }}&export=1"><i class="bi bi-file-earmark-excel"></i> Excel</a>{% endblock %}
+{% block actions %}<a class="btn btn-soft btn-sm" href="/seller/stock/import/"><i class="bi bi-upload"></i> Import</a><a class="btn btn-ghost btn-sm" href="?f={{ f }}&export=1"><i class="bi bi-file-earmark-excel"></i> Excel</a>{% endblock %}
 {% block content %}
 <div class="nav-tabs-zv"><a href="?f=all" class="{% if f == 'all' %}active{% endif %}">All batches</a><a href="?f=sellable" class="{% if f == 'sellable' %}active{% endif %}">Sellable</a><a href="?f=near" class="{% if f == 'near' %}active{% endif %}">Near expiry</a><a href="?f=expired" class="{% if f == 'expired' %}active{% endif %}">Expired</a></div>
 <div class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Product</th><th>Lot</th><th>Expiry</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th class="text-end">Free</th><th>Status</th><th>Location</th></tr></thead><tbody>

@@ -1,0 +1,20 @@
+{% extends "seller/auth_base.html" %}
+{% block manifest %}{% endblock %}{% block realm %}{% if realm == 'seller' %}Seller centre{% elif realm == 'console' %}Console{% endif %}{% endblock %}
+{% block title %}Reset your password{% endblock %}
+{% block content %}
+<div class="zcard zcard-pad"><h1 class="fs-3">Reset your password</h1>
+{% if step == 'email' %}
+  <p class="small text-muted">Enter the email of your account. We send a code to reset your password. {% if realm == 'console' %}A locked staff account is unlocked by a Super Administrator.{% else %}It also unlocks an account locked after too many attempts.{% endif %}</p>
+  <form method="post">{% csrf_token %}<label class="form-label" for="em">Email</label><input class="form-control mb-3" id="em" type="email" name="email" required autofocus><button class="btn btn-zv w-100">Send the code</button></form>
+{% else %}
+  <p class="small text-muted">If {{ email }} has an account, we sent it a 6-digit code. It expires in 30 minutes. <a href="?step=email">Use another email</a></p>
+  {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+  {% if demo_code %}<div class="note note-warn small mb-3" data-demo-code="{{ demo_code }}"><i class="bi bi-magic"></i> Demo mode: your code is <b style="letter-spacing:3px">{{ demo_code }}</b>.</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <label class="form-label" for="cd">Code</label><input class="form-control mb-3" id="cd" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+    <label class="form-label" for="pw">New password</label><input class="form-control mb-1" id="pw" type="password" name="password" autocomplete="new-password" required><div class="form-text mb-3">At least 8 characters, not only numbers.</div>
+    <label class="form-label" for="pw2">New password again</label><input class="form-control mb-3" id="pw2" type="password" name="password2" autocomplete="new-password" required>
+    <button class="btn btn-zv w-100">Change password</button></form>
+{% endif %}
+<p class="small text-center mt-3 mb-0"><a href="{{ base }}/login/">Back to sign in</a></p></div>
+{% endblock %}

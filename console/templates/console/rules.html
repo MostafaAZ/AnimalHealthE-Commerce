@@ -1,0 +1,11 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}Business rules{% endblock %}
+{% block heading %}Business rules{% endblock %}
+{% block sub %}<div class="small text-muted">Every time limit and threshold, per country. Changes apply at once and are recorded; a Country Manager's change waits for a Super Administrator's approval (FR-114)</div>{% endblock %}
+{% block content %}
+<section class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Rule</th>{% for c in countries %}<th>{{ c.flag }} {{ c.code }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in table %}<tr><td style="min-width:260px"><b>{{ r.name }}</b> <span class="small text-muted">({{ r.unit }})</span><div class="small text-muted">{{ r.help }} <span class="text-faint">{{ r.fr }}</span></div></td>
+{% for c, rule in r.cells %}<td class="rule-cell"><form method="post" class="d-flex gap-1 align-items-center">{% csrf_token %}<input type="hidden" name="country" value="{{ c.code }}"><input type="hidden" name="key" value="{{ r.key }}"><input class="form-control form-control-sm" name="value" value="{{ rule.value|plain }}" inputmode="decimal"><button class="btn btn-soft btn-sm" title="Save"><i class="bi bi-check-lg"></i></button></form>
+{% if rule.changed_by %}<div class="small text-muted mt-1">{{ rule.changed_by.first_name }} · {{ rule.changed_at|date:"d M" }}{% if not rule.approved_by %} <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="rule" value="{{ rule.pk }}"><button class="btn btn-link btn-sm p-0 align-baseline" name="action" value="approve"><span class="tag tag-warn">Approve</span></button></form>{% endif %}</div>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

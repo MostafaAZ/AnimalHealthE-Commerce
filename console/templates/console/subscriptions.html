@@ -1,0 +1,13 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}Subscriptions{% endblock %}
+{% block heading %}Subscriptions{% endblock %}
+{% block sub %}<div class="small text-muted">Confirm each transfer against the Zoovita bank statement (FR-28)</div>{% endblock %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="?tab={{ tab }}&export=1"><i class="bi bi-file-earmark-excel"></i> Excel</a>{% endblock %}
+{% block content %}
+{% include "console/tabs.html" %}
+<section class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Reference</th><th>Shop</th><th>Plan</th><th class="text-end">Amount</th><th>Period</th><th>Status</th><th></th></tr></thead><tbody>
+{% for x in subs %}<tr><td><code>{{ x.reference }}</code><div class="small text-muted">{{ x.created_at|date:"d M Y" }}</div></td><td><a class="fw-bold" href="/console/shops/{{ x.shop.pk }}/">{{ x.shop.name }}</a><div><span class="ctry-pill">{{ x.shop.country.flag }} {{ x.shop.country.code }}</span></div></td><td>{{ x.plan.name }}</td><td class="text-end fw-bold">{{ x.plan.fee|money:x.shop.country }}</td><td class="small nw">{% if x.start %}{{ x.start|date:"d M Y" }} to {{ x.end|date:"d M Y" }}{% else %}–{% endif %}</td><td>{% status_tag x.status x.get_status_display %}{% if x.note %}<div class="small text-muted">{{ x.note }}</div>{% endif %}{% if x.confirmed_by %}<div class="small text-muted">by {{ x.confirmed_by }}</div>{% endif %}</td>
+<td>{% if x.receipt %}<a class="btn btn-ghost btn-sm mb-1" href="/console/subscriptions/{{ x.pk }}/receipt/" target="_blank"><i class="bi bi-file-earmark"></i> Receipt</a>{% endif %}
+{% if x.status == 'submitted' %}<form method="post" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="sub" value="{{ x.pk }}"><button class="btn btn-zv btn-sm" name="action" value="confirm">Confirm</button><input class="form-control form-control-sm" name="note" placeholder="Reason to reject" style="min-width:130px"><button class="btn btn-danger-soft btn-sm" name="action" value="reject">Reject</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted small p-4 text-center">Nothing here.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

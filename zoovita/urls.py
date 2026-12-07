@@ -1,14 +1,9 @@
-from django.conf import settings
 from django.urls import include, path
 
+# Uploaded files (licences, prescriptions, receipts) are never served from
+# /media/: each is returned by a view that checks who is asking (FR-18).
 urlpatterns = [
     path("seller/", include("sellercentre.urls")),
     path("console/", include("console.urls")),
     path("", include("storefront.urls")),
 ]
-
-if settings.DEBUG:
-    from django.views.static import serve
-
-    urlpatterns.insert(0, path("media/<path:path>", serve,
-                               {"document_root": settings.MEDIA_ROOT}))

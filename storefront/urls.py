@@ -11,6 +11,7 @@ urlpatterns = [
     path("manifest.webmanifest", core.manifest),
     path("sw.js", core.service_worker),
     path("offline/", core.offline),
+    path("forgot/", core.forgot),
     path("search/", v.search),
     path("deals/", v.deals),
     path("p/<int:pk>/", v.product),

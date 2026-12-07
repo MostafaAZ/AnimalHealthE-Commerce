@@ -1,0 +1,12 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}Catalogue{% endblock %}
+{% block heading %}Master catalogue{% endblock %}
+{% block sub %}<div class="small text-muted">Registered products per country. Sellers list only these (FR-36 to FR-38)</div>{% endblock %}
+{% block actions %}<a class="btn btn-zv btn-sm" href="/console/catalogue/new/"><i class="bi bi-plus-lg"></i> Add product</a>{% endblock %}
+{% block content %}
+{% include "console/tabs.html" with search="Name, ingredient or registration no." %}
+<section class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Product</th><th>Country</th><th>Registration</th><th>Controls</th><th>Status</th><th class="text-end">Listings</th></tr></thead><tbody>
+{% for p in products %}<tr><td><a class="fw-bold" href="/console/catalogue/{{ p.pk }}/">{{ p.name_en }}</a><div class="small text-muted">{{ p.active_ingredients }} · {{ p.form }} · {{ p.pack_size }}{% if p.requested_by %} · requested by {{ p.requested_by.name }}{% endif %}</div></td><td><span class="ctry-pill">{{ p.country.flag }} {{ p.country.code }}</span></td><td class="small nw">{{ p.registration_no }}{% if p.registration_expiry %}<div class="text-muted">to {{ p.registration_expiry|date:"d M Y" }}</div>{% endif %}</td>
+<td>{% if p.rx_only %}<span class="tag tag-rx">Rx</span> {% endif %}{% if p.business_only %}<span class="tag tag-warn">Business</span> {% endif %}{% if p.storage == 'cold' %}<span class="tag tag-cold">2–8 °C</span>{% endif %}</td><td>{% status_tag p.status p.get_status_display %}</td><td class="text-end">{{ p.n_listings }}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted small p-4 text-center">Nothing here.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

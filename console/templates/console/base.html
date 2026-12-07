@@ -1,0 +1,61 @@
+{% load static zv %}<!doctype html>
+<html lang="{{ LANG }}" dir="{{ DIR }}">
+<head>{% include "zv/head.html" %}<meta name="theme-color" content="#1B2A28"><meta name="robots" content="noindex">
+<title>{% block title %}Console{% endblock %} · Zoovita Console</title>{% block head %}{% endblock %}</head>
+<body>
+<div class="shell">
+<aside class="sidebar console no-print">
+  <a class="brand" href="/console/">{% logo 36 %}<span>Zoovita <span style="font-weight:600;color:#A9C3BC;font-size:15px">Console</span></span></a>
+  {% with p=request.path %}
+  <a class="nl {% if p == '/console/' %}active{% endif %}" href="/console/"><i class="bi bi-speedometer2"></i>Overview</a>
+  <div class="nav-sec">Trust and compliance</div>
+  <a class="nl {% if '/console/buyers' in p %}active{% endif %}" href="/console/buyers/"><i class="bi bi-person-check"></i>Buyers{% if n_buyers %}<span class="count">{{ n_buyers }}</span>{% endif %}</a>
+  <a class="nl {% if '/console/shops' in p %}active{% endif %}" href="/console/shops/"><i class="bi bi-shop"></i>Shops{% if n_shops %}<span class="count">{{ n_shops }}</span>{% endif %}</a>
+  <a class="nl {% if '/console/catalogue' in p %}active{% endif %}" href="/console/catalogue/"><i class="bi bi-journal-medical"></i>Catalogue{% if n_products %}<span class="count">{{ n_products }}</span>{% endif %}</a>
+  <div class="nav-sec">Operations</div>
+  <a class="nl {% if '/console/orders' in p %}active{% endif %}" href="/console/orders/"><i class="bi bi-receipt"></i>Orders</a>
+  <a class="nl {% if '/console/disputes' in p %}active{% endif %}" href="/console/disputes/"><i class="bi bi-life-preserver"></i>Disputes{% if n_disputes %}<span class="count">{{ n_disputes }}</span>{% endif %}</a>
+  <a class="nl {% if '/console/reviews' in p %}active{% endif %}" href="/console/reviews/"><i class="bi bi-star-half"></i>Reviews</a>
+  <a class="nl {% if '/console/subscriptions' in p %}active{% endif %}" href="/console/subscriptions/"><i class="bi bi-credit-card-2-front"></i>Subscriptions{% if n_subs %}<span class="count">{{ n_subs }}</span>{% endif %}</a>
+  <div class="nav-sec">Platform</div>
+  <a class="nl {% if '/console/rules' in p %}active{% endif %}" href="/console/rules/"><i class="bi bi-sliders"></i>Business rules{% if n_rules %}<span class="count">{{ n_rules }}</span>{% endif %}</a>
+  <a class="nl {% if '/console/countries' in p or '/console/plans' in p %}active{% endif %}" href="/console/countries/"><i class="bi bi-globe2"></i>Countries and plans</a>
+  <a class="nl {% if '/console/audit' in p %}active{% endif %}" href="/console/audit/"><i class="bi bi-shield-lock"></i>Audit trail</a>
+  <a class="nl {% if '/console/staff' in p %}active{% endif %}" href="/console/staff/"><i class="bi bi-people"></i>Staff</a>
+  {% endwith %}
+  <div class="mt-auto pt-3 small" style="color:#A9C3BC">
+    <div class="d-flex gap-2 mb-2"><a class="nl py-1 px-2" href="/console/lang/en/?next={{ request.get_full_path|urlencode }}">EN</a><a class="nl py-1 px-2" href="/console/lang/ar/?next={{ request.get_full_path|urlencode }}">عربي</a><a class="nl py-1 px-2 ms-auto" href="/console/logout/" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></a></div>
+    <div>{{ user }}</div><div style="opacity:.8">{{ user.role_labels|join:", " }}</div>
+  </div>
+</aside>
+<div class="shell-main">
+  <div class="mob-head no-print" style="background:var(--ink)">
+    <div class="d-flex align-items-center gap-2"><a class="brand" href="/console/">{% logo 34 %}</a><div class="lh-sm mw-0"><div class="fw-800">Zoovita Console</div><div class="small" style="color:#A9C3BC">{% if one_country %}{{ one_country.flag }} {{ one_country.name }}{% else %}All your countries{% endif %}</div></div>
+      <a class="hbtn ms-auto" href="/console/notifications/"><i class="bi bi-bell"></i>{% if unread_count %}<span class="dot"></span>{% endif %}</a></div>
+  </div>
+  <div class="shell-body">
+  <div class="topbar no-print">
+    <div class="mw-0"><h1>{% block heading %}{% endblock %}</h1>{% block sub %}{% endblock %}</div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      {% block actions %}{% endblock %}
+      <div class="dropdown"><button class="shop-switch" data-bs-toggle="dropdown"><i class="bi bi-globe2"></i>{% if one_country %}{{ one_country.flag }} {{ one_country.name }}{% else %}All countries{% endif %}<i class="bi bi-chevron-down small"></i></button>
+        <div class="dropdown-menu dropdown-menu-end p-2">{% if scope|length > 1 %}<a class="dropdown-item rounded-3" href="/console/country/all/?next={{ request.get_full_path|urlencode }}">All countries{% if not one_country %} <i class="bi bi-check"></i>{% endif %}</a>{% endif %}{% for c in scope %}<a class="dropdown-item rounded-3" href="/console/country/{{ c.code }}/?next={{ request.get_full_path|urlencode }}">{{ c.flag }} {{ c.name }}{% if c == one_country %} <i class="bi bi-check"></i>{% endif %}</a>{% endfor %}</div></div>
+      <a class="hbtn d-none d-lg-inline-flex" style="background:#fff;color:var(--teal);border:1px solid var(--line)" href="/console/notifications/" aria-label="Notifications"><i class="bi bi-bell"></i>{% if unread_count %}<span class="dot"></span>{% endif %}</a>
+    </div>
+  </div>
+  {% include "zv/messages.html" %}
+  {% block content %}{% endblock %}
+  </div>
+</div>
+</div>
+{% with p=request.path %}
+<nav class="bottom-nav d-lg-none no-print" aria-label="Console navigation">
+  <a href="/console/" class="{% if p == '/console/' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Overview</a>
+  <a href="/console/buyers/" class="{% if '/buyers' in p %}active{% endif %}"><i class="bi bi-person-check"></i>Buyers{% if n_buyers %}<span class="badge-n">{{ n_buyers }}</span>{% endif %}</a>
+  <a href="/console/shops/" class="{% if '/shops' in p or '/catalogue' in p %}active{% endif %}"><i class="bi bi-shop"></i>Shops{% if n_shops %}<span class="badge-n">{{ n_shops }}</span>{% endif %}</a>
+  <a href="/console/orders/" class="{% if '/orders' in p or '/disputes' in p %}active{% endif %}"><i class="bi bi-receipt"></i>Orders</a>
+  <a href="/console/rules/" class="{% if '/rules' in p or '/audit' in p or '/staff' in p or '/countries' in p %}active{% endif %}"><i class="bi bi-sliders"></i>Platform</a>
+</nav>{% endwith %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

@@ -264,9 +264,10 @@ class Notification(models.Model):
 
 
 class OneTimeCode(models.Model):
-    """Second step at seller and staff login (FR-03)."""
+    """Second step at seller and staff login (FR-03), and password reset (FR-04)."""
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
     code = models.CharField(max_length=6)
     created_at = models.DateTimeField(default=timezone.now)
     used = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)

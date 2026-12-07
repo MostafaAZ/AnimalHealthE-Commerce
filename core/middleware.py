@@ -91,7 +91,7 @@ class RealmGuardMiddleware:
         return self.get_response(request)
 
 
-OPEN_PATHS = ("/choose-country/", "/static/", "/media/", "/lang/", "/manifest", "/sw.js",
+OPEN_PATHS = ("/choose-country/", "/static/", "/lang/", "/manifest", "/sw.js",
               "/offline/", "/favicon")
 
 

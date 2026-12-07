@@ -102,3 +102,82 @@ def offline(request):
         "align-items:center;justify-content:center;height:100vh;text-align:center'>"
         "<div><h1 style='color:#0E4D45'>You are offline</h1><p>Zoovita needs a connection to "
         "show live stock and prices. Try again when you are back online.</p></div>")
+
+
+# ------------------------------------------------------------ password reset
+
+REALM_BASE = {"buyer": "", "seller": "/seller", "console": "/console"}
+
+
+def forgot(request, realm="buyer"):
+    """UC-04: reset a forgotten password and unlock the account with an emailed code."""
+    from django import forms
+    from django.contrib import messages
+    from django.contrib.auth.password_validation import validate_password
+    from django.core.exceptions import ValidationError
+    from django.core.mail import send_mail
+    from django.shortcuts import render
+
+    from .auth import check_code, issue_code
+    from .middleware import ACCOUNT
+    from .models import OneTimeCode, User
+    from .services import audit
+
+    base = REALM_BASE[realm]
+    if request.GET.get("step") == "email":
+        for k in ("reset_user", "reset_email"):
+            request.session.pop(k, None)
+    uid = request.session.get("reset_user")
+    step = "code" if "reset_email" in request.session else "email"
+    error, demo_code = None, None
+    if request.method == "POST" and request.POST.get("email") is not None:
+        email = request.POST.get("email", "").strip().lower()
+        user = User.objects.filter(email__iexact=email, account_type=ACCOUNT[realm],
+                                   is_active=True).first()
+        if user:
+            code = issue_code(user)
+            send_mail("Reset your Zoovita password", f"Your code is {code}. It expires in 30 "
+                      "minutes. If you did not ask for it, ignore this email.", None,
+                      [user.email], fail_silently=True)
+            request.session["reset_user"] = user.pk
+        else:
+            request.session["reset_user"] = None
+        # The same answer whether or not the account exists.
+        request.session["reset_email"] = email
+        return redirect(f"{base}/forgot/")
+    if request.method == "POST":
+        user = User.objects.filter(pk=uid).first() if uid else None
+        password = request.POST.get("password", "")
+        try:
+            if password != request.POST.get("password2", ""):
+                raise ValidationError("The two passwords do not match.")
+            validate_password(password, user)
+            # The code is checked last, so a weak password does not use it up.
+            if user is None or not check_code(user, request.POST.get("code"), minutes=30):
+                raise ValidationError("The code is not correct or has expired.")
+        except ValidationError as e:
+            error = " ".join(e.messages)
+        else:
+            user.set_password(password)
+            # Only a Super Administrator unlocks a staff account (FR-04).
+            stays_locked = user.is_locked and user.account_type == User.STAFF
+            if not stays_locked:
+                user.is_locked = False
+                user.failed_login_attempts = 0
+            user.save()
+            audit(user, "password.reset", user, "Password reset" if stays_locked else
+                  "Password reset and account unlocked")
+            for k in ("reset_user", "reset_email"):
+                request.session.pop(k, None)
+            if stays_locked:
+                messages.warning(request, "Your password is changed. Your account stays locked "
+                                 "until a Super Administrator unlocks it.")
+            else:
+                messages.success(request, "Your password is changed. Sign in with it now.")
+            return redirect(f"{base}/login/")
+    if settings.DEMO_MODE and uid:
+        demo_code = OneTimeCode.objects.filter(user_id=uid, used=False).order_by("-id") \
+            .values_list("code", flat=True).first()
+    return render(request, "zv/forgot.html", {
+        "step": step, "email": request.session.get("reset_email", ""), "error": error, "base": base,
+        "realm": realm, "demo_code": demo_code})

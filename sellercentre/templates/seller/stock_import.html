@@ -1,0 +1,17 @@
+{% extends "seller/base.html" %}
+{% block title %}Import stock{% endblock %}
+{% block heading %}Import stock from Excel{% endblock %}
+{% block sub %}<div class="small text-muted">Receive many batches at once. Every row is checked first; if one row is wrong, nothing is imported.</div>{% endblock %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/seller/stock/"><i class="bi bi-arrow-left"></i> Stock by expiry</a>{% endblock %}
+{% block content %}
+{% if errors %}<div class="note note-coral mb-3"><b>Nothing was imported.</b> Correct these rows and upload the file again:<ul class="mb-0 mt-1 small">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="row g-3">
+<div class="col-xl-7"><section class="zcard zcard-pad h-100"><h2 class="fs-5">1. Download the template</h2><p class="small text-muted">It lists every product you sell, by SKU (or registration number where you have no SKU). Fill one row per lot.</p>
+  <a class="btn btn-soft mb-3" href="?template=1"><i class="bi bi-file-earmark-excel"></i> Template with my products</a>
+  <div class="table-wrap"><table class="table table-zv table-sm"><thead><tr><th>Column</th><th>Example</th></tr></thead><tbody>
+  <tr><td>{{ headers.0 }}</td><td>DAV-1042 or EG-VET-51234</td></tr><tr><td>{{ headers.1 }}</td><td>L24117</td></tr><tr><td>{{ headers.2 }}</td><td>2028-03-31</td></tr><tr><td>{{ headers.3 }}</td><td>120</td></tr><tr><td>{{ headers.4 }}</td><td>2026-03-31</td></tr><tr><td>{{ headers.5 }}</td><td>A2-4</td></tr><tr><td>{{ headers.6 }}</td><td>85.50</td></tr></tbody></table></div></section></div>
+<div class="col-xl-5"><section class="zcard zcard-pad h-100"><h2 class="fs-5">2. Upload it</h2>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}<input class="form-control mb-3" type="file" name="file" accept=".xlsx" required><button class="btn btn-zv w-100"><i class="bi bi-upload"></i> Import batches</button></form>
+  <p class="small text-muted mt-3 mb-0">Batches inside the near-expiry window are flagged at once, so you can post them as deals.</p></section></div>
+</div>
+{% endblock %}

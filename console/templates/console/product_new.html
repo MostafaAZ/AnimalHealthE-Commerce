@@ -1,0 +1,7 @@
+{% extends "console/base.html" %}
+{% block title %}Add product{% endblock %}
+{% block heading %}Add a product to the {{ country.name }} catalogue{% endblock %}
+{% block sub %}<div class="small text-muted">Choose a country at the top right to add to another catalogue.</div>{% endblock %}
+{% block content %}
+<form method="post" class="zcard zcard-pad">{% csrf_token %}<div class="row">{% for f in form %}<div class="{% if f.name == 'description' or f.name == 'species' %}col-12{% else %}col-md-6{% endif %}">{% include "zv/field.html" with field=f %}</div>{% endfor %}</div><button class="btn btn-zv">Add product</button></form>
+{% endblock %}

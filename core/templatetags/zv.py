@@ -162,3 +162,12 @@ def logo(size=38, light=True):
 def pcard(context, listing, deal=None):
     return {"listing": listing, "deal": deal, "COUNTRY": context.get("COUNTRY"),
             "LANG": context.get("LANG")}
+
+
+@register.filter
+def plain(value):
+    """A decimal without trailing zeros, for form inputs: 400.000 to 400, 0.250 to 0.25."""
+    if value is None:
+        return ""
+    s = format(value, "f")
+    return s.rstrip("0").rstrip(".") if "." in s else s

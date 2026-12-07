@@ -1,0 +1,2 @@
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3"><nav class="nav-tabs-zv mb-0">{% for k, l in tabs %}<a href="?tab={{ k }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if tab == k %}active{% endif %}">{{ l }}</a>{% endfor %}</nav>
+{% if search %}<form class="ms-auto d-flex gap-2" method="get"><input type="hidden" name="tab" value="{{ tab }}"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="{{ search }}" style="min-width:220px"><button class="btn btn-soft btn-sm"><i class="bi bi-search"></i></button></form>{% endif %}</div>

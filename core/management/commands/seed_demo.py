@@ -168,8 +168,9 @@ class Command(BaseCommand):
             expiry_scan(c)
         with transaction.atomic():
             self.orders()
-        self.stdout.write(self.style.SUCCESS(
-            f"Demo data loaded. Password for every account: {DEMO_PASSWORD}"))
+        if opts.get("verbosity", 1):
+            self.stdout.write(self.style.SUCCESS(
+                f"Demo data loaded. Password for every account: {DEMO_PASSWORD}"))
 
     # ------------------------------------------------------------ reference
     def reference(self):
@@ -473,6 +474,19 @@ class Command(BaseCommand):
             basket(b, shop, 1)
             if b.cart.exists():
                 place(b, "bank")
+        # Saudi Arabia: a delivered order the buyer disputes, for the support queue.
+        b = Buyer.objects.get(user__email="riyadh.clinic@zoovita.demo")
+        shop = Shop.objects.filter(country=b.country, status="approved").order_by("id")[1]
+        basket(b, shop, 2)
+        if b.cart.exists():
+            o = place(b, "cod")[0]
+            u = ShopMember.objects.filter(shop=o.shop).first().user
+            osv.accept(o, u)
+            osv.dispatch(o, u, "SMSA", "SM-44120", cold_chain_packed=True, lots_confirmed=True)
+            osv.record_cash(o, o.total, u)
+            osv.open_dispute(o, b.user, "We paid for the full order but one carton was missing "
+                             "and the driver left before we could count. The shop does not "
+                             "answer our messages.")
 
 
 def Order_set_time(order, days):

@@ -1,0 +1,13 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}Audit trail{% endblock %}
+{% block heading %}Audit trail{% endblock %}
+{% block sub %}<div class="small text-muted">{{ total }} entries. Append-only: each entry carries the hash of the one before it, so any change breaks the chain (FR-120)</div>{% endblock %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="{% qs verify=1 %}"><i class="bi bi-shield-check"></i> Verify chain</a><a class="btn btn-ghost btn-sm" href="{% qs export=1 %}"><i class="bi bi-file-earmark-excel"></i> Excel</a>{% endblock %}
+{% block content %}
+{% if chain %}{% if chain.0 %}<div class="note note-mint mb-3"><i class="bi bi-shield-check"></i> The chain is intact: all {{ total }} entries match their hashes.</div>{% else %}<div class="note note-coral mb-3"><i class="bi bi-shield-exclamation"></i> The chain is broken at entry #{{ chain.1.pk }} ({{ chain.1.at|date:"d M Y H:i" }}). The trail was changed outside the application.</div>{% endif %}{% endif %}
+<form class="d-flex flex-wrap gap-2 mb-3" method="get"><select class="form-select" name="action" style="max-width:200px"><option value="">Every action</option>{% for a in actions %}<option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}</select><input class="form-control" name="q" value="{{ q }}" placeholder="Text, user email or record id" style="max-width:280px"><button class="btn btn-soft"><i class="bi bi-search"></i> Filter</button></form>
+<section class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Summary</th><th>Change</th><th>Hash</th></tr></thead><tbody>
+{% for a in page %}<tr><td class="small nw">{{ a.at|date:"d M Y H:i:s" }}</td><td class="small">{{ a.user|default:"system" }}{% if a.country %} <span class="ctry-pill">{{ a.country.flag }} {{ a.country.code }}</span>{% endif %}</td><td><code>{{ a.action }}</code><div class="small text-muted">{{ a.record_type }} {{ a.record_id }}</div></td><td class="small">{{ a.summary }}</td><td class="small" style="max-width:240px">{% if a.old_value %}<div class="text-muted text-truncate">from {{ a.old_value }}</div>{% endif %}{% if a.new_value %}<div class="text-truncate">to {{ a.new_value }}</div>{% endif %}</td><td class="hash" title="{{ a.hash }}">{{ a.hash|slice:":10" }}…</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted small p-4 text-center">No entries.</td></tr>{% endfor %}</tbody></table></div></section>
+{% include "console/pager.html" %}
+{% endblock %}

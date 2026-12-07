@@ -415,6 +415,112 @@ def stock(request):
                                                     cutoff=msv.sellable_cutoff(shop.country)))
 
 
+IMPORT_HEADERS = ["SKU or registration no.", "Lot number", "Expiry date (YYYY-MM-DD)",
+                  "Quantity", "Manufacture date (optional)", "Location (optional)",
+                  "Unit cost (optional)"]
+
+
+def _cell_date(value):
+    from datetime import date, datetime
+
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if value in (None, ""):
+        return None
+    try:
+        return datetime.strptime(str(value).strip()[:10], "%Y-%m-%d").date()
+    except ValueError:
+        raise ValidationError(f"'{value}' is not a date in the form YYYY-MM-DD.")
+
+
+def parse_stock_sheet(shop, file):
+    """Read an import sheet: every row is checked before anything is saved (FR-44)."""
+    from openpyxl import load_workbook
+
+    try:
+        ws = load_workbook(file, read_only=True, data_only=True).active
+    except Exception:
+        raise ValidationError("This is not an Excel (.xlsx) file.")
+    listings = {}
+    for l in shop.listings.select_related("product"):
+        if l.sku:
+            listings.setdefault(l.sku.strip().lower(), l)
+        listings.setdefault(l.product.registration_no.strip().lower(), l)
+    rows, errors, seen = [], [], set()
+    for n, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+        row = list(row) + [None] * 7
+        if not any(c not in (None, "") for c in row[:7]):
+            continue
+        key, lot, expiry, qty, mfg, location, cost = row[:7]
+        try:
+            listing = listings.get(str(key or "").strip().lower())
+            if listing is None:
+                raise ValidationError(f"no listing with SKU or registration no. '{key}'.")
+            lot = str(lot or "").strip()
+            if not lot:
+                raise ValidationError("the lot number is missing.")
+            if (listing.pk, lot.lower()) in seen or listing.batches.filter(lot_no=lot).exists():
+                raise ValidationError(f"lot {lot} is already recorded for this product.")
+            expiry = _cell_date(expiry)
+            if expiry is None:
+                raise ValidationError("the expiry date is missing.")
+            if expiry <= msv.today():
+                raise ValidationError(f"lot {lot} has already expired.")
+            mfg = _cell_date(mfg)
+            if mfg and mfg >= expiry:
+                raise ValidationError("the manufacture date must be before the expiry date.")
+            try:
+                qty = int(float(qty))
+            except (TypeError, ValueError):
+                raise ValidationError("the quantity must be a whole number.")
+            if qty < 1:
+                raise ValidationError("the quantity must be at least 1.")
+            cost = Decimal(str(cost)) if cost not in (None, "") else None
+            seen.add((listing.pk, lot.lower()))
+            rows.append((listing, lot, expiry, qty, mfg, str(location or "").strip(), cost))
+        except (ValidationError, InvalidOperation) as e:
+            errors.append(f"Row {n}: " + " ".join(getattr(e, "messages", ["the unit cost is not a number."])))
+    if not rows and not errors:
+        errors.append("The sheet has no rows under the header.")
+    return rows, errors
+
+
+@seller_required(R.SALES, R.WAREHOUSE)
+def stock_import(request):
+    """UC-19: receive many batches from a spreadsheet (FR-44)."""
+    shop = request.shop
+    if request.GET.get("template"):
+        listings = shop.listings.select_related("product").order_by("product__name_en")
+        return excel(f"{shop.slug}-stock-import.xlsx", IMPORT_HEADERS,
+                     [(l.sku or l.product.registration_no, "", "", "", "", "", "")
+                      for l in listings], "Stock import")
+    errors, done = [], None
+    if request.method == "POST":
+        f = request.FILES.get("file")
+        if not f:
+            errors = ["Choose the Excel file to import."]
+        elif f.size > 5 * 1024 * 1024:
+            errors = ["The file is larger than 5 MB."]
+        else:
+            rows, errors = parse_stock_sheet(shop, f)
+            if not errors:
+                from django.db import transaction
+
+                with transaction.atomic():
+                    for listing, lot, expiry, qty, mfg, location, cost in rows:
+                        msv.record_batch(listing, lot, expiry, qty, request.user, mfg=mfg,
+                                         location=location, unit_cost=cost)
+                audit(request.user, "stock.import", shop, f"{len(rows)} batches imported",
+                      country=shop.country)
+                messages.success(request, f"{len(rows)} batches imported. Near-expiry batches "
+                                          "were flagged at once.")
+                return redirect("/seller/stock/")
+    return render(request, "seller/stock_import.html", ctx(request, errors=errors,
+                                                           headers=IMPORT_HEADERS))
+
+
 class RequestProductForm(StyledModelForm):
     class Meta:
         model = CatalogueProduct

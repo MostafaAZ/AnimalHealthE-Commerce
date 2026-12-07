@@ -1,3 +1,4 @@
+import hmac
 import random
 
 from django.contrib.auth.backends import ModelBackend
@@ -41,11 +42,22 @@ def issue_code(user):
     return code
 
 
-def check_code(user, code):
-    cutoff = timezone.now() - timezone.timedelta(minutes=10)
-    otc = OneTimeCode.objects.filter(user=user, used=False, created_at__gte=cutoff,
-                                     code=(code or "").strip()).first()
+MAX_CODE_ATTEMPTS = 5
+
+
+def check_code(user, code, minutes=10):
+    """True for the user's current code; five wrong tries void it (FR-04).
+
+    A login code lasts 10 minutes, a password-reset code 30 (FR-05)."""
+    cutoff = timezone.now() - timezone.timedelta(minutes=minutes)
+    otc = OneTimeCode.objects.filter(user=user, used=False, created_at__gte=cutoff) \
+        .order_by("-id").first()
     if otc is None:
+        return False
+    if not hmac.compare_digest(otc.code, (code or "").strip()):
+        otc.attempts += 1
+        otc.used = otc.attempts >= MAX_CODE_ATTEMPTS
+        otc.save(update_fields=["attempts", "used"])
         return False
     otc.used = True
     otc.save(update_fields=["used"])

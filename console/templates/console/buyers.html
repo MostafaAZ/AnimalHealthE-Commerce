@@ -1,0 +1,12 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}Buyers{% endblock %}
+{% block heading %}Buyers{% endblock %}
+{% block sub %}<div class="small text-muted">Verify businesses and set what each buyer may order (FR-17 to FR-21)</div>{% endblock %}
+{% block content %}
+{% include "console/tabs.html" with search="Name, email, mobile or CR no." %}
+<section class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Buyer</th><th>Country</th><th>Type</th><th>Status</th><th>Permissions</th><th class="text-end">Orders</th><th>Joined</th></tr></thead><tbody>
+{% for b in page %}<tr><td><a class="fw-bold" href="/console/buyers/{{ b.pk }}/">{{ b.display_name }}</a><div class="small text-muted">{{ b.user.email }}</div></td><td><span class="ctry-pill">{{ b.country.flag }} {{ b.country.code }}</span></td><td class="small">{% if b.is_business %}{{ b.get_business_type_display }}{% else %}Individual{% endif %}</td><td>{% status_tag b.status b.get_status_display %}</td>
+<td>{% if b.rx_permission %}<span class="tag tag-rx">Rx</span> {% endif %}{% if b.business_only_permission %}<span class="tag tag-warn">Business-only</span> {% endif %}{% if b.cold_chain_receiving %}<span class="tag tag-cold">Cold chain</span> {% endif %}{% if not b.cod_allowed %}<span class="tag tag-exp">No COD</span>{% endif %}</td><td class="text-end">{{ b.n_orders }}</td><td class="small nw">{{ b.created_at|date:"d M Y" }}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted small p-4 text-center">Nothing here.</td></tr>{% endfor %}</tbody></table></div></section>
+{% include "console/pager.html" %}
+{% endblock %}

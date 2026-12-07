@@ -1,0 +1,31 @@
+{% extends "console/base.html" %}{% load static zv %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Marketplace overview{% endblock %}
+{% block sub %}<div class="small text-muted">Last 30 days · {% if one_country %}{{ one_country.flag }} {{ one_country.name }}{% else %}{{ rows|length }} countries{% endif %}</div>{% endblock %}
+{% block actions %}{% if can_jobs %}<form method="post" action="/console/jobs/" class="d-none d-md-block">{% csrf_token %}<button class="btn btn-ghost btn-sm" title="Expiry scan, unpaid and unaccepted windows, subscriptions"><i class="bi bi-arrow-repeat"></i> Run daily jobs</button></form>{% endif %}{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl"><a class="stat blush d-block text-reset" href="/console/buyers/"><div class="num">{{ n_buyers }}</div><div class="lbl">Buyers to verify</div></a></div>
+  <div class="col-6 col-xl"><a class="stat sand d-block text-reset" href="/console/shops/"><div class="num">{{ n_shops }}</div><div class="lbl">Shop applications</div></a></div>
+  <div class="col-6 col-xl"><a class="stat mint d-block text-reset" href="/console/catalogue/"><div class="num">{{ n_products }}</div><div class="lbl">Catalogue requests</div></a></div>
+  <div class="col-6 col-xl"><a class="stat sky d-block text-reset" href="/console/subscriptions/"><div class="num">{{ n_subs }}</div><div class="lbl">Subscription receipts</div></a></div>
+  <div class="col-6 col-xl"><a class="stat blush d-block text-reset" href="/console/disputes/"><div class="num">{{ n_disputes }}</div><div class="lbl">Open disputes</div></a></div>
+</div>
+<section class="zcard mb-3"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">By country</h2><p class="small text-muted m-0">Order value is paid by buyers to shops directly. Zoovita earns the subscriptions.</p></div>
+<div class="table-wrap"><table class="table table-zv"><thead><tr><th>Country</th><th class="text-end">Orders</th><th class="text-end">Order value</th><th class="text-end">With deals</th><th class="text-end">Cancelled</th><th class="text-end">Live shops</th><th class="text-end">Buyers (verified)</th><th class="text-end">Subscriptions / month</th><th class="text-end">Disputes</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="fw-bold nw"><a class="text-reset" href="/console/country/{{ r.c.code }}/?next=/console/" title="{{ r.c.name }}">{{ r.c.flag }} {{ r.c.code }}</a></td><td class="text-end">{{ r.orders }}</td><td class="text-end">{{ r.gmv|money:r.c }}</td><td class="text-end">{{ r.deal_orders }}</td><td class="text-end">{{ r.cancel_rate }}%</td><td class="text-end">{{ r.live_shops }} / {{ r.shops }}</td><td class="text-end">{{ r.buyers }} ({{ r.verified }})</td><td class="text-end fw-bold">{{ r.mrr|money:r.c }}</td><td class="text-end">{% if r.disputes %}<span class="tag tag-exp">{{ r.disputes }}</span>{% else %}0{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<div class="row g-3">
+  <div class="col-xl-8"><section class="zcard zcard-pad h-100"><h2 class="fs-5">Orders per day</h2><div style="height:260px"><canvas id="orders"></canvas></div></section></div>
+  <div class="col-xl-4"><section class="zcard zcard-pad h-100"><div class="d-flex justify-content-between"><h2 class="fs-5">Latest actions</h2><a class="small fw-bold" href="/console/audit/">Audit trail</a></div>
+    {% for a in recent %}<div class="py-2 border-bottom small"><div class="d-flex gap-2"><span class="fw-bold text-truncate">{{ a.summary|default:a.action }}</span>{% if a.country %}<span class="ctry-pill ms-auto">{{ a.country.flag }} {{ a.country.code }}</span>{% endif %}</div><div class="text-muted">{{ a.action }} · {{ a.user|default:"system" }} · {{ a.at|timesince }} ago</div></div>{% empty %}<p class="small text-muted">Nothing yet.</p>{% endfor %}
+  </section></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>
+<script>
+const rows={{ days|safe }};const names=[{% for r in rows %}"{{ r.c.name }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+const colors=["#0E4D45","#E8604C","#2B6CB0","#C8A27A"];
+new Chart(document.getElementById('orders'),{type:'bar',data:{labels:rows.map(r=>r[0]),datasets:names.map((n,i)=>({label:n,data:rows.map(r=>r[i+1]),backgroundColor:colors[i%4],borderRadius:4}))},
+options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:12}}},scales:{x:{stacked:true,grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:10}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}}});
+</script>{% endblock %}

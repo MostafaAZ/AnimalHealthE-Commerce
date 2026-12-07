@@ -1,4 +1,4 @@
-"""Buyer website and app (UC-01 to UC-08, UC-23 to UC-48)."""
+"""Buyer website and app (UC-01 to UC-07, UC-23 to UC-48)."""
 from functools import wraps
 
 from django.contrib import messages
@@ -731,7 +731,7 @@ def login_view(request):
             locked = User.objects.filter(email__iexact=form.cleaned_data["username"],
                                          is_locked=True).exists()
             form.add_error(None, "Your account is locked after 5 failed attempts. Use 'Forgot "
-                                 "password' to unlock it." if locked else
+                                 "your password?' to unlock it." if locked else
                            "The email or password is not correct.")
         elif user.account_type != User.BUYER:
             form.add_error(None, "This is a seller or staff account. Sign in at the seller centre.")

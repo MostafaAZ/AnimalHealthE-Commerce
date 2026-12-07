@@ -1,0 +1,7 @@
+{% extends "console/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="{{ back }}"><i class="bi bi-arrow-left"></i> Back</a>{% endblock %}
+{% block content %}
+<form method="post" class="zcard zcard-pad" style="max-width:760px">{% csrf_token %}<div class="row">{% for f in form %}<div class="col-md-6">{% include "zv/field.html" with field=f %}</div>{% endfor %}</div><button class="btn btn-zv">Save</button></form>
+{% endblock %}

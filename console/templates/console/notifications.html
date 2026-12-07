@@ -1,0 +1,6 @@
+{% extends "console/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block heading %}Notifications{% endblock %}
+{% block content %}
+<section class="zcard">{% for n in items %}<a class="d-flex gap-3 p-3 border-bottom text-reset {% if not n.is_read %}fw-bold{% endif %}" href="{{ n.url|default:'#' }}"><i class="bi {{ n.icon }} text-teal fs-5"></i><div><div>{{ n.text }}</div><div class="small text-muted fw-normal">{{ n.created_at|timesince }} ago</div></div></a>{% empty %}<p class="p-4 m-0 text-muted small text-center">No notifications.</p>{% endfor %}</section>
+{% endblock %}

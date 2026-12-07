@@ -1,0 +1,15 @@
+{% extends "console/base.html" %}
+{% block title %}Staff{% endblock %}
+{% block heading %}Staff and access{% endblock %}
+{% block sub %}<div class="small text-muted">Each staff member sees only the countries and pages their roles allow (FR-05, FR-06)</div>{% endblock %}
+{% block content %}
+<div class="row g-3"><div class="col-xl-8">
+<section class="zcard mb-3"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Name</th><th>Roles</th><th>Countries</th><th>Last sign-in</th><th></th></tr></thead><tbody>
+{% for u in team %}<tr {% if not u.is_active %}class="text-muted"{% endif %}><td><b>{{ u }}</b><div class="small text-muted">{{ u.email }}</div></td><td class="small">{{ u.role_labels|join:", " }}</td><td>{% if 'super_admin' in u.staff_roles %}<span class="small">All</span>{% else %}{% for c in u.staff_countries.all %}<span class="ctry-pill me-1">{{ c.flag }} {{ c.code }}</span>{% endfor %}{% endif %}</td><td class="small nw">{{ u.last_login|date:"d M Y H:i"|default:"never" }}</td>
+<td class="text-end">{% if u != user %}<form method="post">{% csrf_token %}<input type="hidden" name="user" value="{{ u.pk }}"><button class="btn {% if u.is_active %}btn-danger-soft{% else %}btn-soft{% endif %} btn-sm" name="action" value="disable">{% if u.is_active %}Disable{% else %}Enable{% endif %}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="zcard zcard-pad"><h2 class="fs-5">Locked accounts</h2><p class="small text-muted">Accounts lock after 5 wrong passwords. Unlock after checking the person's identity.</p>
+{% for u in locked %}<form method="post" class="d-flex justify-content-between align-items-center py-1 border-bottom small">{% csrf_token %}<input type="hidden" name="user" value="{{ u.pk }}"><span><b>{{ u }}</b> · {{ u.email }} · {{ u.get_account_type_display }}</span><button class="btn btn-soft btn-sm" name="action" value="unlock"><i class="bi bi-unlock"></i> Unlock</button></form>{% empty %}<p class="small text-muted m-0">No locked accounts.</p>{% endfor %}</section>
+</div>
+<div class="col-xl-4"><section class="zcard zcard-pad"><h2 class="fs-5">Add or update a staff member</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="save">{% include "zv/form.html" %}<button class="btn btn-zv">Save</button></form><p class="small text-muted mt-2 mb-0">To change someone's roles, enter their email again with the new roles.</p></section></div></div>
+{% endblock %}

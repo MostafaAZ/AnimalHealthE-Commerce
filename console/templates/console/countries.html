@@ -1,0 +1,12 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}Countries and plans{% endblock %}
+{% block heading %}Countries and plans{% endblock %}
+{% block sub %}<div class="small text-muted">Currency, VAT, the Zoovita bank account and seller subscription plans per country (FR-113, FR-27)</div>{% endblock %}
+{% block content %}
+<div class="row g-3">{% for c, plans in all_countries %}<div class="col-xl-6"><section class="zcard zcard-pad h-100">
+  <div class="d-flex align-items-start gap-2"><div><h2 class="fs-4 m-0">{{ c.flag }} {{ c.name }} <span class="text-muted fs-6">{{ c.name_ar }}</span></h2><div class="small text-muted">{{ c.regulator }}</div></div><span class="ms-auto">{% if c.is_active %}<span class="tag tag-ok">Open</span>{% else %}<span class="tag tag-grey">Closed</span>{% endif %}</span><a class="btn btn-ghost btn-sm" href="/console/countries/{{ c.code }}/">Edit</a></div>
+  <dl class="kv small my-3"><dt>Currency</dt><dd>{{ c.currency }} · {{ c.decimals }} decimals</dd><dt>VAT</dt><dd>{% if c.vat_rate %}{{ c.vat_rate|plain }}% included in prices{% else %}None{% endif %}</dd><dt>Time zone</dt><dd>{{ c.time_zone }} · {{ c.dial_code }}</dd><dt>Zoovita bank</dt><dd>{{ c.platform_bank }}<div class="hash">{{ c.platform_iban }}</div></dd></dl>
+  <div class="d-flex justify-content-between align-items-center mb-1"><h3 class="fs-6 m-0">Plans</h3><a class="small fw-bold" href="/console/countries/{{ c.code }}/plans/new/">+ Plan</a></div>
+  <div class="table-wrap"><table class="table table-zv table-sm"><thead><tr><th>Plan</th><th class="text-end">Fee</th><th class="text-end">Listings</th><th class="text-end">Deals</th><th class="text-end">Team</th><th></th></tr></thead><tbody>{% for p in plans %}<tr {% if not p.is_active %}class="text-muted"{% endif %}><td class="fw-bold">{{ p.name }}</td><td class="text-end">{{ p.fee|money:c }} / {{ p.period_months }} mo</td><td class="text-end">{{ p.listing_limit }}</td><td class="text-end">{{ p.deal_limit }}</td><td class="text-end">{{ p.team_limit }}</td><td class="text-end"><a class="small" href="/console/plans/{{ p.pk }}/">Edit</a></td></tr>{% endfor %}</tbody></table></div>
+</section></div>{% endfor %}</div>
+{% endblock %}

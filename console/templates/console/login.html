@@ -1,0 +1,8 @@
+{% extends "seller/auth_base.html" %}
+{% block manifest %}{% endblock %}{% block realm %}Console{% endblock %}
+{% block title %}Staff sign-in{% endblock %}
+{% block content %}
+<div class="zcard zcard-pad"><h1 class="fs-3">Zoovita staff sign-in</h1><p class="small text-muted">For Zoovita employees only. After your password we send a one-time code to your email.</p>
+<form method="post" action="/console/login/">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% include "zv/form.html" %}<button class="btn btn-zv w-100">Sign in</button></form><p class="small text-center mt-2 mb-0"><a href="/console/forgot/">Forgot your password?</a></p></div>
+{% include "zv/demo_logins.html" %}
+{% endblock %}

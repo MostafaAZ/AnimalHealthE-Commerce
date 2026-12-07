@@ -5,7 +5,7 @@
 <div class="d-flex gap-2"><a class="hbtn" href="/lang/en/?next={{ request.get_full_path|urlencode }}">EN</a><a class="hbtn" href="/lang/ar/?next={{ request.get_full_path|urlencode }}">ع</a></div></div>
 <h1 class="mt-4 mb-1" style="font-size:30px">Where are you buying?</h1>
 <p class="mb-2" style="color:var(--teal-soft)">You will see the suppliers, products and prices of your country, in its currency.</p></div></div>
-<main class="container py-4" style="max-width:640px;margin-top:-34px">
+<main class="container py-4" style="max-width:640px;margin-top:-34px;position:relative;z-index:21">
   <div class="d-grid gap-3">
   {% for c in countries %}
     <form method="post">{% csrf_token %}<input type="hidden" name="code" value="{{ c.code }}"><input type="hidden" name="next" value="{{ next }}">

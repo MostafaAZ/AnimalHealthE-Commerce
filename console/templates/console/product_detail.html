@@ -1,0 +1,19 @@
+{% extends "console/base.html" %}{% load zv %}
+{% block title %}{{ p.name_en }}{% endblock %}
+{% block heading %}{{ p.name_en }}{% endblock %}
+{% block sub %}<div class="small text-muted d-flex flex-wrap gap-2 align-items-center"><span class="ctry-pill">{{ p.country.flag }} {{ p.country.name }}</span>{% status_tag p.status p.get_status_display %}{% if p.requested_by %}<span>Requested by <a href="/console/shops/{{ p.requested_by.pk }}/">{{ p.requested_by.name }}</a></span>{% endif %}</div>{% endblock %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/console/catalogue/"><i class="bi bi-arrow-left"></i> Catalogue</a>{% endblock %}
+{% block content %}
+{% if p.review_note %}<div class="note note-warn mb-3">{{ p.review_note }}</div>{% endif %}
+<form method="post" class="row g-3">{% csrf_token %}
+<div class="col-xl-8"><section class="zcard zcard-pad"><h2 class="fs-5">Registration details</h2>
+  {% if p.status == 'pending' %}<p class="small text-muted">Check the details against the {{ p.country.regulator|default:"regulator" }} register, correct them if needed, then approve.</p>{% endif %}
+  <div class="row">{% for f in form %}<div class="{% if f.name == 'description' or f.name == 'species' %}col-12{% else %}col-md-6{% endif %}">{% include "zv/field.html" with field=f %}</div>{% endfor %}</div>
+  <div class="d-flex flex-wrap gap-2">{% if p.status == 'pending' %}<button class="btn btn-zv" name="action" value="approve"><i class="bi bi-check2-circle"></i> Approve and add to catalogue</button>{% else %}<button class="btn btn-zv" name="action" value="save">Save</button>{% endif %}</div>
+</section></div>
+<div class="col-xl-4">
+  {% if p.status == 'pending' %}<section class="zcard zcard-pad mb-3"><h2 class="fs-5">Reject the request</h2><input class="form-control mb-2" name="note" placeholder="Reason the seller sees"><button class="btn btn-danger-soft" name="action" value="reject" formnovalidate>Reject</button></section>
+  {% elif p.status == 'active' %}<section class="zcard zcard-pad mb-3"><h2 class="fs-5">Registration withdrawn?</h2><p class="small text-muted">Withdrawing hides every listing of this product at once.</p><input class="form-control mb-2" name="note" placeholder="Reason, such as the regulator's circular"><button class="btn btn-danger-soft" name="action" value="withdraw" formnovalidate onclick="return confirm('Hide every listing of this product?')">Withdraw product</button></section>{% endif %}
+  <section class="zcard zcard-pad"><h2 class="fs-5">Listed by</h2>{% for l in listings %}<div class="small py-1 border-bottom d-flex justify-content-between"><a href="/console/shops/{{ l.shop.pk }}/">{{ l.shop.name }}</a><span>{{ l.price|money:p.country }}{% if not l.is_active %} <span class="tag tag-grey">hidden</span>{% endif %}</span></div>{% empty %}<p class="small text-muted m-0">No shop lists it yet.</p>{% endfor %}</section>
+</div></form>
+{% endblock %}
