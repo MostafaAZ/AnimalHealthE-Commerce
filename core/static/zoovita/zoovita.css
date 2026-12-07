@@ -219,3 +219,4 @@ h1,h2,h3,h4,.fw-800{font-weight:800;letter-spacing:-.02em}
 .ctry-pill{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
 .rule-cell input{width:104px;padding-inline:.55rem}
 .hash{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--faint)}
+.table-zv.wrap-head thead th{white-space:normal;vertical-align:bottom}
