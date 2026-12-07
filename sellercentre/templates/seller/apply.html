@@ -1,0 +1,18 @@
+{% extends "seller/auth_base.html" %}
+{% block title %}Open a shop{% endblock %}
+{% block content %}
+<div class="zcard zcard-pad"><h1 class="fs-3">Open your shop on Zoovita</h1>
+<p class="small text-muted">One shop per country. Zoovita's Compliance team checks your licences; your shop goes live once approved and your subscription is paid. Buyers pay you directly.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<h2 class="fs-6 small-caps text-faint mt-2">You</h2>
+<div class="row"><div class="col-sm-6">{% include "zv/field.html" with field=form.first_name %}</div><div class="col-sm-6">{% include "zv/field.html" with field=form.last_name %}</div></div>
+{% include "zv/field.html" with field=form.email %}{% include "zv/field.html" with field=form.password %}
+<h2 class="fs-6 small-caps text-faint mt-2">Your shop</h2>
+{% include "zv/field.html" with field=form.country %}{% include "zv/field.html" with field=form.shop_name %}{% include "zv/field.html" with field=form.legal_name %}
+<div class="row"><div class="col-sm-6">{% include "zv/field.html" with field=form.cr_number %}</div><div class="col-sm-6">{% include "zv/field.html" with field=form.tax_number %}</div></div>
+<h2 class="fs-6 small-caps text-faint mt-2">Documents (PDF, JPG or PNG, up to 10 MB)</h2>
+{% include "zv/field.html" with field=form.cr_file %}{% include "zv/field.html" with field=form.licence_file %}{% include "zv/field.html" with field=form.pharmacist_file %}
+<button class="btn btn-coral w-100">Submit application</button></form>
+<p class="small text-center mt-3 mb-0">Already selling? <a href="/seller/login/">Sign in</a></p></div>
+{% endblock %}

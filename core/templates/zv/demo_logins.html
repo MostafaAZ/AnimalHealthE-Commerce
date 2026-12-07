@@ -1,0 +1,13 @@
+{% if DEMO_MODE and demo_accounts %}
+<div class="demo-card p-3 mt-4">
+  <div class="small-caps text-faint mb-2"><i class="bi bi-magic"></i> Demo accounts: one click to sign in</div>
+  <div class="d-grid gap-2">
+  {% for a in demo_accounts %}
+    <form method="post" action="{{ action }}">{% csrf_token %}<input type="hidden" name="username" value="{{ a.email }}"><input type="hidden" name="password" value="{{ demo_password }}"><input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-ghost w-100 d-flex align-items-center gap-2 py-2"><span class="avatar avatar-sm">{{ a.initials }}</span><span class="d-flex flex-column lh-sm mw-0"><span class="fw-bold text-truncate">{{ a.name }}</span><span class="small text-muted text-truncate">{{ a.note }}</span></span></button>
+    </form>
+  {% endfor %}
+  </div>
+  <div class="small text-faint mt-2">Password for every demo account: <code>{{ demo_password }}</code></div>
+</div>
+{% endif %}

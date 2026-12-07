@@ -1,0 +1,73 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}{{ p|pname:LANG }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="/search/?category={{ p.category.slug }}">{{ p.category|loc:LANG }}</a> <i class="bi bi-chevron-right small text-muted"></i> <span class="text-muted">{{ p|pname:LANG }}</span></nav>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="pimg" style="height:300px;border-radius:24px;background:{{ p.category|tint_bg }};color:{{ p.category|tint_ink }}"><i class="bi {{ p.category.icon }}" style="font-size:96px"></i>
+      {% if chosen_deal %}<span class="tag tag-deal">{{ chosen_deal.discount_pct }}% off · {{ chosen_deal.available }} left</span>{% endif %}</div>
+    <div class="zcard zcard-pad mt-3">
+      <h2 class="fs-6 mb-2">Product details</h2>
+      <dl class="kv">
+        <dt>Active ingredients</dt><dd>{{ p.active_ingredients }}</dd>
+        <dt>Form and strength</dt><dd>{{ p.form }}{% if p.strength %}, {{ p.strength }}{% endif %}</dd>
+        <dt>Pack size</dt><dd>{{ p.pack_size }}</dd>
+        <dt>For</dt><dd>{% for s in p.species.all %}{{ s|loc:LANG }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+        <dt>Manufacturer</dt><dd>{{ p.manufacturer }}</dd>
+        <dt>Registration no.</dt><dd>{{ p.registration_no }}</dd>
+        <dt>Storage</dt><dd>{{ p.get_storage_display }}</dd>
+      </dl>
+      {% if p.description %}<p class="small text-muted mt-3 mb-0">{{ p.description }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      {% if p.rx_only %}<span class="tag tag-rx"><i class="bi bi-file-medical"></i> Prescription only</span>{% endif %}
+      {% if p.business_only %}<span class="tag tag-biz"><i class="bi bi-briefcase"></i> Business only</span>{% endif %}
+      {% if p.cold_chain %}<span class="tag tag-cold"><i class="bi bi-snow"></i> Cold chain 2-8 °C</span>{% endif %}
+      <span class="tag tag-grey">{{ p.category|loc:LANG }}</span>
+    </div>
+    <h1 class="fs-2 mb-1">{{ p|pname:LANG }}</h1>
+    {% if LANG != 'ar' and p.name_ar %}<div class="text-muted mb-2" dir="rtl" style="font-family:'IBM Plex Sans Arabic'">{{ p.name_ar }}</div>{% endif %}
+    <div class="d-flex align-items-center gap-2 mb-3">
+      {% if BUYER %}<form method="post" action="/saved/toggle/">{% csrf_token %}<input type="hidden" name="kind" value="product"><input type="hidden" name="pk" value="{{ p.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ghost btn-sm"><i class="bi {% if saved %}bi-heart-fill text-coral{% else %}bi-heart{% endif %}"></i> {% if saved %}Saved{% else %}Save{% endif %}</button></form>{% endif %}
+      <span class="small text-muted">{{ offers|length }} seller(s) in {{ COUNTRY|loc:LANG }}</span>
+    </div>
+
+    {% if eligibility == "blocked" %}<div class="note note-coral mb-3"><i class="bi bi-lock"></i> {{ why }} {% if BUYER and BUYER.is_business %}<a href="/account/verification/">Get verified</a>{% elif not BUYER %}<a href="/login/?next={{ request.path }}">Sign in</a>{% endif %}</div>
+    {% elif eligibility == "rx" %}<div class="note mb-3"><i class="bi bi-file-medical"></i> {{ why }} The shop's pharmacist reviews it before accepting the order.</div>{% endif %}
+
+    {% if deals %}<div class="mb-3">
+      <h2 class="fs-6 small-caps text-coral mb-2">Near-expiry deals on this product</h2>
+      {% for d in deals %}<div class="offer mb-2 {% if chosen_deal == d %}best{% endif %}" style="background:#FFFBF9">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="mw-0 flex-grow-1"><div class="fw-800">{{ d.listing.shop.name }}</div>
+            <div class="small text-muted">Lot {{ d.batch.lot_no }} · expires {{ d.batch.expiry_date|date:"d M Y" }} · {{ d.batch.months_left }} months left · {{ d.available }} available</div></div>
+          <div class="text-end"><div class="was">{{ d.listing.price|money:COUNTRY }}</div><div class="price deal">{{ d.price|money:COUNTRY }}</div><span class="tag tag-deal">{{ d.discount_pct }}% off</span></div>
+          {% if eligibility != "blocked" %}<form method="post" action="/cart/add/" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="listing" value="{{ d.listing.pk }}"><input type="hidden" name="deal" value="{{ d.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input class="form-control" style="width:76px" type="number" name="qty" min="1" max="{{ d.available }}" value="1" aria-label="Quantity"><button class="btn btn-coral"><i class="bi bi-bag-plus"></i></button></form>{% endif %}
+        </div></div>{% endfor %}
+    </div>{% endif %}
+
+    <h2 class="fs-6 small-caps text-faint mb-2">{% if offers|length > 1 %}Compare sellers{% else %}Seller{% endif %}</h2>
+    {% for o in offers %}<div class="offer mb-2 {% if forloop.first and o.available %}best{% endif %}">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <span class="shop-logo" style="background:{{ o.shop.color }};width:44px;height:44px;font-size:14px">{{ o.shop.initials }}</span>
+        <div class="mw-0 flex-grow-1">
+          <a class="fw-800 text-reset" href="/s/{{ o.shop.slug }}/">{{ o.shop.name }}</a> {{ o.rating|stars }}
+          <div class="small text-muted d-flex flex-wrap gap-2 mt-1">
+            {% if o.available %}<span><i class="bi bi-calendar-event"></i> Batch you receive expires {{ o.fefo_expiry|date:"M Y" }}</span>{% endif %}
+            {% if o.zone %}<span><i class="bi bi-truck"></i> {{ o.zone.hours|hours_label }} · {{ o.zone.fee|money:COUNTRY }}</span>{% elif area %}<span class="text-coral"><i class="bi bi-truck"></i> Does not deliver to {{ area|loc:LANG }}</span>{% endif %}
+            {% if o.low_stock %}<span class="text-coral fw-bold">{{ o.available }} left</span>{% elif not o.available %}<span class="text-coral fw-bold">Out of stock</span>{% endif %}
+            {% if o.min_qty > 1 %}<span>Min. {{ o.min_qty }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="price">{{ o.price|money:COUNTRY }}</div>
+        {% if o.available and eligibility != "blocked" %}<form method="post" action="/cart/add/" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="listing" value="{{ o.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <input class="form-control" style="width:76px" type="number" name="qty" min="{{ o.min_qty }}" max="{{ o.available }}" value="{{ o.min_qty }}" aria-label="Quantity"><button class="btn btn-zv"><i class="bi bi-bag-plus"></i> Add</button></form>{% endif %}
+      </div></div>{% endfor %}
+    {% if COUNTRY.vat_rate %}<p class="small text-muted mt-2">Prices include {{ COUNTRY.vat_rate|floatformat:0 }}% VAT.</p>{% endif %}
+  </div>
+</div>
+{% if related %}<section class="mt-5"><div class="section-head"><h2>More in {{ p.category|loc:LANG }}</h2></div><div class="pgrid">{% for l in related %}{% pcard l %}{% endfor %}</div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{% load static zv %}<!doctype html>
+<html lang="{{ LANG }}" dir="{{ DIR }}">
+<head>{% include "zv/head.html" %}<link rel="manifest" href="/seller/manifest.webmanifest"><meta name="theme-color" content="#0E4D45">
+<title>{% block title %}Seller centre{% endblock %} · Zoovita Seller</title>{% block head %}{% endblock %}</head>
+<body>
+<div class="shell">
+<aside class="sidebar no-print">
+  <a class="brand" href="/seller/">{% logo 36 %}<span>Zoovita <span style="font-weight:600;color:var(--teal-ink);font-size:15px">Seller</span></span></a>
+  {% with p=request.path %}
+  <a class="nl {% if p == '/seller/' %}active{% endif %}" href="/seller/"><i class="bi bi-grid"></i>Dashboard{% if n_reminders %}<span class="count">{{ n_reminders }}</span>{% endif %}</a>
+  <div class="nav-sec">Orders</div>
+  <a class="nl {% if p == '/seller/orders/' and request.GET.tab|default:'accept' == 'accept' %}active{% endif %}" href="/seller/orders/?tab=accept"><i class="bi bi-inbox"></i>To accept{% if n_accept %}<span class="count">{{ n_accept }}</span>{% endif %}</a>
+  {% if n_rx or 'pharmacist' in member.roles %}<a class="nl {% if request.GET.tab == 'rx' %}active{% endif %}" href="/seller/orders/?tab=rx"><i class="bi bi-file-medical"></i>Prescriptions{% if n_rx %}<span class="count">{{ n_rx }}</span>{% endif %}</a>{% endif %}
+  <a class="nl {% if request.GET.tab == 'payments' %}active{% endif %}" href="/seller/orders/?tab=payments"><i class="bi bi-bank"></i>Payments{% if n_pay %}<span class="count">{{ n_pay }}</span>{% endif %}</a>
+  <a class="nl {% if request.GET.tab == 'dispatch' %}active{% endif %}" href="/seller/orders/?tab=dispatch"><i class="bi bi-truck"></i>Dispatch{% if n_dispatch %}<span class="count">{{ n_dispatch }}</span>{% endif %}</a>
+  <a class="nl {% if request.GET.tab == 'returns' %}active{% endif %}" href="/seller/orders/?tab=returns"><i class="bi bi-arrow-return-left"></i>Returns{% if n_returns %}<span class="count">{{ n_returns }}</span>{% endif %}</a>
+  <a class="nl {% if request.GET.tab == 'all' %}active{% endif %}" href="/seller/orders/?tab=all"><i class="bi bi-list-ul"></i>All orders</a>
+  <div class="nav-sec">Catalogue</div>
+  <a class="nl {% if '/seller/listings' in p %}active{% endif %}" href="/seller/listings/"><i class="bi bi-tags"></i>Listings</a>
+  <a class="nl {% if '/seller/stock' in p %}active{% endif %}" href="/seller/stock/"><i class="bi bi-box-seam"></i>Stock by expiry</a>
+  <a class="nl {% if '/seller/deals' in p %}active{% endif %}" href="/seller/deals/"><i class="bi bi-lightning-charge"></i>Near-expiry deals</a>
+  <div class="nav-sec">Shop</div>
+  <a class="nl {% if '/seller/messages' in p %}active{% endif %}" href="/seller/messages/"><i class="bi bi-chat-dots"></i>Messages{% if n_messages %}<span class="count">{{ n_messages }}</span>{% endif %}</a>
+  <a class="nl {% if '/seller/reports' in p %}active{% endif %}" href="/seller/reports/"><i class="bi bi-file-earmark-bar-graph"></i>Reports</a>
+  {% if 'owner' in member.roles %}<a class="nl {% if '/seller/shop' in p %}active{% endif %}" href="/seller/shop/"><i class="bi bi-gear"></i>Shop settings</a>{% endif %}
+  {% endwith %}
+  <div class="mt-auto pt-3 small" style="color:var(--teal-ink)">
+    <div class="d-flex gap-2 mb-2"><a class="nl py-1 px-2" href="/seller/lang/en/?next={{ request.get_full_path|urlencode }}">EN</a><a class="nl py-1 px-2" href="/seller/lang/ar/?next={{ request.get_full_path|urlencode }}">عربي</a><a class="nl py-1 px-2 ms-auto" href="/seller/logout/"><i class="bi bi-box-arrow-right"></i></a></div>
+    <div>{{ user }}</div><div style="opacity:.8">{{ member.role_labels|join:", " }}</div>
+  </div>
+</aside>
+<div class="shell-main">
+  <div class="mob-head no-print">
+    <div class="d-flex align-items-center gap-2"><a class="brand" href="/seller/">{% logo 34 %}</a><div class="lh-sm mw-0"><div class="fw-800 text-truncate">{{ shop.name }}</div><div class="small" style="color:var(--teal-ink)">{{ COUNTRY.flag }} {{ COUNTRY.name }}</div></div>
+      <a class="hbtn ms-auto" href="/seller/notifications/"><i class="bi bi-bell"></i>{% if unread_count %}<span class="dot"></span>{% endif %}</a></div>
+  </div>
+  <div class="shell-body">
+  <div class="topbar no-print">
+    <div class="mw-0"><h1>{% block heading %}{% endblock %}</h1>{% block sub %}{% endblock %}</div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      {% block actions %}{% endblock %}
+      <div class="dropdown d-none d-lg-block"><button class="shop-switch" data-bs-toggle="dropdown"><span class="shop-logo" style="background:{{ shop.color }};width:30px;height:30px;border-radius:10px;font-size:12px">{{ shop.initials }}</span>{{ shop.name }} · {{ COUNTRY.flag }}<i class="bi bi-chevron-down small"></i></button>
+        <div class="dropdown-menu dropdown-menu-end p-2">{% for m in members %}<a class="dropdown-item rounded-3" href="/seller/switch/{{ m.shop_id }}/">{{ m.shop.country.flag }} {{ m.shop.name }}{% if m.shop == shop %} <i class="bi bi-check"></i>{% endif %}</a>{% endfor %}</div></div>
+      <a class="hbtn d-none d-lg-inline-flex" style="background:#fff;color:var(--teal);border:1px solid var(--line)" href="/seller/notifications/" aria-label="Notifications"><i class="bi bi-bell"></i>{% if unread_count %}<span class="dot"></span>{% endif %}</a>
+    </div>
+  </div>
+  {% if shop.status != 'approved' %}<div class="note note-warn mb-3"><i class="bi bi-hourglass-split"></i> Your shop is <b>{{ shop.get_status_display|lower }}</b>{% if shop.status_note %}: {{ shop.status_note }}{% endif %}. It is published once Compliance approves it and your subscription is active.</div>
+  {% elif not shop.is_live %}<div class="note note-coral mb-3"><i class="bi bi-eye-slash"></i> Your listings are hidden because your subscription is not active. <a href="/seller/shop/subscription/">Renew</a></div>{% endif %}
+  {% include "zv/messages.html" %}
+  {% block content %}{% endblock %}
+  </div>
+</div>
+</div>
+{% with p=request.path %}
+<nav class="bottom-nav d-lg-none no-print" aria-label="Seller app navigation">
+  <a href="/seller/" class="{% if p == '/seller/' %}active{% endif %}"><i class="bi bi-grid"></i>Today</a>
+  <a href="/seller/orders/" class="{% if '/orders' in p %}active{% endif %}"><i class="bi bi-inbox"></i>Orders{% if n_accept %}<span class="badge-n">{{ n_accept }}</span>{% endif %}</a>
+  <a href="/seller/stock/" class="{% if '/stock' in p or '/listings' in p %}active{% endif %}"><i class="bi bi-box-seam"></i>Stock</a>
+  <a href="/seller/deals/" class="{% if '/deals' in p %}active{% endif %}"><i class="bi bi-lightning-charge"></i>Deals</a>
+  <a href="/seller/shop/" class="{% if '/shop' in p or '/messages' in p or '/reports' in p %}active{% endif %}"><i class="bi bi-shop"></i>Shop</a>
+</nav>{% endwith %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/seller/sw.js',{scope:'/seller/'}).catch(()=>{})}</script>
+{% block scripts %}{% endblock %}
+</body></html>

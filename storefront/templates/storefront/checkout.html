@@ -1,0 +1,46 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1 class="fs-3 mb-3">Checkout</h1>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="place" value="1">
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="zcard zcard-pad mb-3"><h2 class="fs-5"><span class="text-coral">1</span> Delivery address</h2>
+      <div class="d-grid gap-2">{% for a in addresses %}<label class="choice"><input class="form-check-input" type="radio" name="address" value="{{ a.pk }}" {% if a == address %}checked{% endif %} onchange="location='?address={{ a.pk }}'"><span><span class="fw-bold">{{ a.label }}</span> · {{ a.one_line }}<span class="d-block small text-muted">{{ a.phone }}</span></span></label>{% endfor %}</div>
+      <a class="small d-inline-block mt-2" href="/account/addresses/?next=/checkout/"><i class="bi bi-plus"></i> Add an address</a>
+    </section>
+    <section class="zcard zcard-pad mb-3"><h2 class="fs-5"><span class="text-coral">2</span> Payment for each shop</h2>
+      <p class="small text-muted">You pay each shop directly. Zoovita never holds your money.</p>
+      {% for g in groups %}<div class="border rounded-4 p-3 mb-2">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><span class="fw-800">{{ g.shop.name }}</span><span class="small text-muted">{{ g.lines|length }} line(s) · {% if g.zone %}{{ g.zone.hours|hours_label }}{% endif %} · <b class="text-body">{{ g.total|money:COUNTRY }}</b></span></div>
+        {% for p in g.problems %}<div class="small text-coral fw-bold"><i class="bi bi-exclamation-circle"></i> {{ p }}</div>{% endfor %}
+        <div class="row g-2">
+          {% if 'bank' in g.methods %}<div class="col-sm-6"><label class="choice h-100"><input class="form-check-input" type="radio" name="pay_{{ g.shop.pk }}" value="bank" {% if chosen|get:g.shop.pk == 'bank' %}checked{% endif %}><span><span class="fw-bold"><i class="bi bi-bank"></i> Bank transfer</span><span class="d-block small text-muted">Pay after the shop accepts, within 48 hours, and upload the receipt.</span></span></label></div>{% endif %}
+          {% if 'cod' in g.methods %}<div class="col-sm-6"><label class="choice h-100"><input class="form-check-input" type="radio" name="pay_{{ g.shop.pk }}" value="cod" {% if chosen|get:g.shop.pk == 'cod' %}checked{% endif %}><span><span class="fw-bold"><i class="bi bi-cash-coin"></i> Cash on delivery</span><span class="d-block small text-muted">Pay the driver when the order arrives.</span></span></label></div>{% endif %}
+        </div>
+        {% if g.cod_note %}<div class="small text-muted mt-2"><i class="bi bi-info-circle"></i> {{ g.cod_note }}</div>{% endif %}
+      </div>{% endfor %}
+      <p class="small text-faint mb-0"><i class="bi bi-credit-card"></i> Card and local wallet payments (mada, KNET, Apple Pay, InstaPay, Fawry) are planned for Phase 2.</p>
+    </section>
+    {% if needs_rx %}<section class="zcard zcard-pad mb-3"><h2 class="fs-5"><span class="text-coral">3</span> Veterinary prescription</h2>
+      <p class="small text-muted">Some products need a prescription. The shop's responsible pharmacist reviews it before accepting the order; if it is rejected, only those lines are removed.</p>
+      {% include "zv/form.html" with form=rx_form %}
+    </section>{% endif %}
+    <section class="zcard zcard-pad"><h2 class="fs-5">Please confirm</h2>
+      {% if has_deal %}<label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="expiry_ack" value="1" required> I have seen the expiry date of every deal line:
+        <ul class="small mb-0 mt-1">{% for g in groups %}{% for l in g.lines %}{% if l.deal %}<li>{{ l.listing.product|pname:LANG }}: lot {{ l.deal.batch.lot_no }}, expires {{ l.deal.batch.expiry_date|date:"d M Y" }}</li>{% endif %}{% endfor %}{% endfor %}</ul></label>{% endif %}
+      {% if cold %}<label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="cold_ack" value="1" required> I can receive and store cold-chain products at 2-8 °C.</label>{% endif %}
+      {% if not has_deal and not cold %}<p class="small text-muted m-0">Nothing to confirm.</p>{% endif %}
+    </section>
+  </div>
+  <div class="col-lg-4"><div class="zcard zcard-pad position-sticky" style="top:16px">
+    <h2 class="fs-5">Order summary</h2>
+    <div class="small d-flex justify-content-between"><span class="text-muted">Products</span><span>{{ subtotal|money:COUNTRY }}</span></div>
+    <div class="small d-flex justify-content-between"><span class="text-muted">Delivery</span><span>{{ fees|money:COUNTRY }}</span></div>
+    {% if COUNTRY.vat_rate %}<div class="small d-flex justify-content-between"><span class="text-muted">VAT included ({{ COUNTRY.vat_rate|floatformat:0 }}%)</span><span>{{ vat|money:COUNTRY }}</span></div>{% endif %}
+    <div class="d-flex justify-content-between fs-5 fw-800 my-2"><span>Total</span><span>{{ total|money:COUNTRY }}</span></div>
+    <button class="btn btn-coral w-100">Place {{ groups|length }} order{{ groups|length|pluralize }}</button>
+    <p class="small text-muted mt-2 mb-0">Stock is reserved for you as soon as you place the order.</p>
+  </div></div>
+</div></form>
+{% endblock %}

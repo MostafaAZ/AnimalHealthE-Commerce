@@ -1,0 +1,13 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}Delivery zones{% endblock %}
+{% block heading %}Delivery zones{% endblock %}
+{% block content %}
+{% include "seller/shop_nav.html" %}
+<div class="row g-3"><div class="col-xl-7"><div class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Area</th><th>Delivery time</th><th class="text-end">Fee</th><th></th></tr></thead><tbody>
+{% for z in zones %}<tr><td class="fw-bold">{{ z.area }}</td><td>{{ z.hours|hours_label }}</td><td class="text-end">{{ z.fee|money:COUNTRY }}</td><td class="text-end"><form method="post">{% csrf_token %}<button class="btn btn-danger-soft btn-sm" name="delete" value="{{ z.pk }}">Remove</button></form></td></tr>{% empty %}<tr><td colspan="4" class="text-muted small p-3">No zones: buyers cannot order from you.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+<div class="col-xl-5"><div class="zcard zcard-pad"><h2 class="fs-5">Add or change a zone</h2><form method="post">{% csrf_token %}
+<div class="mb-3"><label class="form-label">Area</label><select class="form-select" name="area">{% for a in areas %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}</select></div>
+<div class="row"><div class="col-6 mb-3"><label class="form-label">Delivery time (hours)</label><input class="form-control" type="number" name="hours" value="24" min="1"></div><div class="col-6 mb-3"><label class="form-label">Fee ({{ COUNTRY.currency }})</label><input class="form-control" type="number" step="any" name="fee" value="0"></div></div>
+<button class="btn btn-zv">Save zone</button></form></div></div></div>
+{% endblock %}

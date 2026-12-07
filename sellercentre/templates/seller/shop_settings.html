@@ -1,0 +1,14 @@
+{% extends "seller/base.html" %}
+{% block title %}Shop settings{% endblock %}
+{% block heading %}Shop settings{% endblock %}
+{% block sub %}<div class="small text-muted">Your public page: <a href="/s/{{ shop.slug }}/" target="_blank">/s/{{ shop.slug }}/</a></div>{% endblock %}
+{% block content %}
+{% include "seller/shop_nav.html" %}
+<form method="post" class="row g-3">{% csrf_token %}
+{% if form.non_field_errors %}<div class="col-12"><div class="alert alert-danger py-2">{{ form.non_field_errors|join:" " }}</div></div>{% endif %}
+<div class="col-xl-6"><div class="zcard zcard-pad h-100"><h2 class="fs-5">Profile</h2>{% for n in "name tagline description color area working_hours min_order_value cold_chain"|make_list %}{% endfor %}
+{% include "zv/field.html" with field=form.name %}{% include "zv/field.html" with field=form.tagline %}{% include "zv/field.html" with field=form.description %}<div class="row"><div class="col-6">{% include "zv/field.html" with field=form.area %}</div><div class="col-6">{% include "zv/field.html" with field=form.color %}</div></div>{% include "zv/field.html" with field=form.working_hours %}{% include "zv/field.html" with field=form.min_order_value %}{% include "zv/field.html" with field=form.cold_chain %}</div></div>
+<div class="col-xl-6"><div class="zcard zcard-pad h-100"><h2 class="fs-5">How buyers pay you</h2><p class="small text-muted">Buyers pay your shop directly. Zoovita never receives order payments.</p>
+{% include "zv/field.html" with field=form.accepts_bank %}{% include "zv/field.html" with field=form.accepts_cod %}{% include "zv/field.html" with field=form.cod_max_value %}<hr>{% include "zv/field.html" with field=form.bank_name %}{% include "zv/field.html" with field=form.bank_account_name %}{% include "zv/field.html" with field=form.iban %}</div></div>
+<div class="col-12"><button class="btn btn-zv">Save settings</button></div></form>
+{% endblock %}

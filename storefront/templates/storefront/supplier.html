@@ -1,0 +1,32 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}{{ shop.name }}{% endblock %}
+{% block content %}
+<section class="zcard zcard-pad mb-3"><div class="d-flex flex-wrap gap-3 align-items-center">
+  <span class="shop-logo" style="background:{{ shop.color }};width:72px;height:72px;font-size:24px;border-radius:22px">{{ shop.initials }}</span>
+  <div class="mw-0 flex-grow-1"><h1 class="fs-3 m-0">{{ shop.name }}</h1><div class="text-muted">{{ shop.tagline }}</div>
+    <div class="d-flex flex-wrap gap-2 mt-2">{% if rating %}<span class="tag tag-warn"><i class="bi bi-star-fill"></i> {{ rating }}</span>{% endif %}<span class="tag tag-ok"><i class="bi bi-patch-check"></i> Verified seller</span>{% if shop.cold_chain %}<span class="tag tag-cold"><i class="bi bi-snow"></i> Cold chain</span>{% endif %}<span class="tag tag-grey"><i class="bi bi-geo-alt"></i> {{ shop.area|loc:LANG }}</span><span class="tag tag-grey"><i class="bi bi-clock"></i> {{ shop.working_hours }}</span></div></div>
+  <div class="d-flex gap-2">
+    {% if BUYER %}<form method="post" action="/saved/toggle/">{% csrf_token %}<input type="hidden" name="kind" value="shop"><input type="hidden" name="pk" value="{{ shop.pk }}"><input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-ghost"><i class="bi {% if saved %}bi-heart-fill text-coral{% else %}bi-heart{% endif %}"></i> {% if saved %}Saved{% else %}Save{% endif %}</button></form>
+    <a class="btn btn-soft" href="/account/messages/{{ shop.slug }}/"><i class="bi bi-chat-dots"></i> Message</a>{% endif %}
+  </div></div>
+  <div class="row g-2 mt-3 small">
+    <div class="col-6 col-md-3"><div class="stat mint"><div class="num">{{ metrics.acceptance }}%</div><div class="lbl">Acceptance rate</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat sky"><div class="num">{% if metrics.on_time is not None %}{{ metrics.on_time }}%{% else %}–{% endif %}</div><div class="lbl">On-time delivery</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat sand"><div class="num">{{ metrics.cancellation }}%</div><div class="lbl">Cancellation rate</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat blush"><div class="num">{% if zone %}{{ zone.fee|money:COUNTRY }}{% else %}–{% endif %}</div><div class="lbl">{% if zone %}Delivery to {{ area|loc:LANG }}, {{ zone.hours|hours_label }}{% else %}Does not deliver to your area{% endif %}</div></div></div>
+  </div>
+</section>
+<div class="row g-3">
+  <div class="col-lg-8">
+    {% if deals %}<div class="section-head"><h2>Deals</h2></div><div class="pgrid mb-4">{% for d in deals %}{% pcard d.listing d %}{% endfor %}</div>{% endif %}
+    <div class="section-head"><h2>Products</h2><span class="small text-muted">{{ listings|length }}</span></div>
+    <div class="pgrid">{% for l in listings %}{% pcard l %}{% endfor %}</div>
+  </div>
+  <div class="col-lg-4">
+    <div class="zcard zcard-pad mb-3"><h2 class="fs-6">About</h2><p class="small text-muted mb-2">{{ shop.description|default:"No description yet." }}</p>
+      <dl class="kv small"><dt>Payment</dt><dd>{% if shop.accepts_bank %}Bank transfer{% endif %}{% if shop.accepts_bank and shop.accepts_cod %}, {% endif %}{% if shop.accepts_cod %}Cash on delivery{% endif %}</dd><dt>Minimum order</dt><dd>{{ shop.min_order_value|money:COUNTRY }}</dd><dt>Legal name</dt><dd>{{ shop.legal_name }}</dd></dl></div>
+    <div class="zcard zcard-pad mb-3"><h2 class="fs-6">Delivery zones</h2><table class="table table-zv small"><tbody>{% for z in zones %}<tr><td>{{ z.area|loc:LANG }}</td><td>{{ z.hours|hours_label }}</td><td class="text-end">{{ z.fee|money:COUNTRY }}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="zcard zcard-pad"><h2 class="fs-6">Reviews</h2>{% for r in reviews %}<div class="border-bottom py-2 small"><span class="stars">{% for i in "12345"|make_list %}{% if forloop.counter <= r.shop_rating %}★{% else %}☆{% endif %}{% endfor %}</span> <span class="text-muted">{{ r.order.buyer.display_name }}</span><div>{{ r.text }}</div>{% if r.shop_reply %}<div class="text-muted mt-1"><i class="bi bi-reply"></i> {{ r.shop_reply }}</div>{% endif %}</div>{% empty %}<p class="small text-muted m-0">No reviews yet.</p>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

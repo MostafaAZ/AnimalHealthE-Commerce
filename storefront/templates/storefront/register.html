@@ -1,0 +1,15 @@
+{% extends "storefront/base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:560px"><div class="zcard zcard-pad"><h1 class="fs-3">Create your account</h1><p class="small text-muted">For buying in {{ COUNTRY.flag }} {{ COUNTRY.name }}.</p>
+<form method="post">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <label class="form-label">Account type</label>
+  <div class="row g-2 mb-3">{% for r in form.kind %}<div class="col-6"><label class="choice h-100">{{ r.tag }}<span><span class="fw-bold">{{ r.choice_label }}</span><span class="d-block small text-muted">{% if r.data.value == 'business' %}Clinic, pharmacy, distributor or farm{% else %}Pet owner or small breeder{% endif %}</span></span></label></div>{% endfor %}</div>
+  <div id="biz">{% include "zv/field.html" with field=form.business_name %}{% include "zv/field.html" with field=form.business_type %}</div>
+  <div class="row"><div class="col-sm-6">{% include "zv/field.html" with field=form.first_name %}</div><div class="col-sm-6">{% include "zv/field.html" with field=form.last_name %}</div></div>
+  {% include "zv/field.html" with field=form.email %}{% include "zv/field.html" with field=form.mobile %}{% include "zv/field.html" with field=form.password %}{% include "zv/field.html" with field=form.terms %}
+  <button class="btn btn-coral w-100">Create account</button></form>
+<p class="small text-center mt-3 mb-0">Already registered? <a href="/login/">Sign in</a></p></div></div>
+{% endblock %}
+{% block scripts %}<script>(function(){const b=document.getElementById('biz');function s(){const v=document.querySelector('input[name=kind]:checked');b.style.display=v&&v.value==='individual'?'none':''}document.querySelectorAll('input[name=kind]').forEach(i=>i.addEventListener('change',s));s()})();</script>{% endblock %}

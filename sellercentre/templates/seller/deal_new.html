@@ -1,0 +1,11 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}Post a deal{% endblock %}
+{% block heading %}Post a deal{% endblock %}
+{% block content %}
+<div class="row g-3"><div class="col-lg-6"><div class="zcard zcard-pad">
+<h2 class="fs-5">{{ batch.listing.product.name_en }}</h2>
+<dl class="kv mb-3"><dt>Lot</dt><dd>{{ batch.lot_no }}</dd><dt>Expiry</dt><dd>{{ batch.expiry_date|date:"d M Y" }} ({{ batch.months_left }} months)</dd><dt>Available for the deal</dt><dd>{{ room }} units</dd><dt>Regular price</dt><dd>{{ batch.listing.price|money:COUNTRY }}</dd><dt>Highest deal price</dt><dd>{{ max_price|money:COUNTRY }}</dd>{% if batch.unit_cost %}<dt>Your unit cost</dt><dd>{{ batch.unit_cost|money:COUNTRY }}</dd>{% endif %}</dl>
+<form method="post" class="row g-2">{% csrf_token %}<div class="col-6"><label class="form-label">Deal quantity</label><input class="form-control" type="number" name="qty" min="1" max="{{ room }}" value="{{ room }}" required></div><div class="col-6"><label class="form-label">Deal price ({{ COUNTRY.currency }})</label><input class="form-control" type="number" step="any" name="price" value="{{ suggested|num:COUNTRY|cut:',' }}" required></div>
+<div class="col-12"><button class="btn btn-coral">Post in Save before it expires</button></div></form></div></div>
+<div class="col-lg-6"><div class="note"><b>How buyers see it.</b> The deal appears in Save before it expires and on the product page with its lot number, expiry date, months left and discount. Buyers confirm the expiry date at checkout. The deal ends by itself when the batch sells out or falls below the minimum shelf life.</div></div></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}Listings{% endblock %}
+{% block heading %}Listings{% endblock %}
+{% block sub %}<div class="small text-muted">{{ n_active }}{% if plan %} of {{ plan.listing_limit }}{% endif %} active listings on your {{ plan.name|default:"" }} plan</div>{% endblock %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="/seller/listings/request/">Request a new product</a><a class="btn btn-zv btn-sm" href="/seller/listings/new/"><i class="bi bi-plus-lg"></i> List a product</a>{% endblock %}
+{% block content %}
+<form class="mb-3" style="max-width:360px"><input class="form-control" name="q" value="{{ q }}" placeholder="Search your listings"></form>
+<div class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Product</th><th>SKU</th><th class="text-end">Price</th><th class="text-end">Available</th><th>Next expiry (FEFO)</th><th>Deal</th><th>Status</th></tr></thead><tbody>
+{% for l in listings %}<tr><td><a class="fw-bold" href="/seller/listings/{{ l.pk }}/">{{ l.product.name_en }}</a><div class="small text-muted">{{ l.product.pack_size }} · {{ l.product.category }}</div></td><td class="small">{{ l.sku }}</td><td class="text-end">{{ l.price|money:COUNTRY }}</td>
+<td class="text-end {% if l.available == 0 %}text-coral fw-bold{% elif l.low_stock %}text-coral{% endif %}">{{ l.available }}</td><td class="small">{{ l.fefo_expiry|date:"d M Y"|default:"–" }}</td>
+<td>{% if l.best_deal %}<span class="tag tag-deal">{{ l.best_deal.discount_pct }}% off</span>{% endif %}</td>
+<td>{% if l.hidden_reason %}<span class="tag tag-exp" title="{{ l.hidden_reason }}">Hidden by Zoovita</span>{% elif l.product.status != 'active' %}<span class="tag tag-exp">{{ l.product.get_status_display }}</span>{% elif l.is_active %}<span class="tag tag-ok">On sale</span>{% else %}<span class="tag tag-grey">Off</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty"><i class="bi bi-tags"></i>No listings yet. <a href="/seller/listings/new/">List your first product</a>.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

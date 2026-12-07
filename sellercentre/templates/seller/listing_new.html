@@ -1,0 +1,13 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}List a product{% endblock %}
+{% block heading %}List a product{% endblock %}
+{% block sub %}<div class="small text-muted">Choose from the {{ COUNTRY.name }} catalogue of registered products.</div>{% endblock %}
+{% block content %}
+<form class="mb-3 d-flex gap-2" style="max-width:520px"><input class="form-control" name="q" value="{{ q }}" placeholder="Name or active ingredient"><button class="btn btn-zv">Search</button></form>
+<div class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Product</th><th>Registration</th><th>Flags</th><th style="width:330px">Your price and SKU</th></tr></thead><tbody>
+{% for p in products %}<tr><td class="fw-bold">{{ p.name_en }}<div class="small text-muted">{{ p.pack_size }} · {{ p.manufacturer }}</div></td><td class="small">{{ p.registration_no }}</td>
+<td>{% if p.rx_only %}<span class="tag tag-rx">Rx</span> {% endif %}{% if p.business_only %}<span class="tag tag-biz">Business</span> {% endif %}{% if p.cold_chain %}<span class="tag tag-cold"><i class="bi bi-snow"></i></span>{% endif %}</td>
+<td>{% if p.cold_chain and not shop.cold_chain %}<span class="small text-muted">Needs cold-chain delivery</span>{% else %}<form method="post" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><input class="form-control form-control-sm" name="price" type="number" step="any" placeholder="{{ COUNTRY.currency }}" required><input class="form-control form-control-sm" name="sku" placeholder="SKU"><button class="btn btn-zv btn-sm">List</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4"><div class="empty"><i class="bi bi-search"></i>Not in the catalogue? <a href="/seller/listings/request/">Request it</a>.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

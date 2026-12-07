@@ -1,0 +1,10 @@
+{% with p=request.path %}<nav class="nav-tabs-zv">
+<a href="/account/" class="{% if p == '/account/' %}active{% endif %}">Overview</a>
+<a href="/orders/" class="{% if '/orders/' in p %}active{% endif %}">Orders</a>
+<a href="/account/addresses/" class="{% if 'addresses' in p %}active{% endif %}">Addresses</a>
+<a href="/account/verification/" class="{% if 'verification' in p %}active{% endif %}">Verification</a>
+<a href="/account/saved/" class="{% if 'saved' in p %}active{% endif %}">Saved</a>
+<a href="/account/messages/" class="{% if 'messages' in p %}active{% endif %}">Messages</a>
+<a href="/account/notifications/" class="{% if 'notifications' in p %}active{% endif %}">Notifications{% if unread_count %}<span class="n">{{ unread_count }}</span>{% endif %}</a>
+<a href="/account/profile/" class="{% if 'profile' in p %}active{% endif %}">Profile</a>
+</nav>{% endwith %}

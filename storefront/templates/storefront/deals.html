@@ -1,0 +1,14 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}Save before it expires{% endblock %}
+{% block content %}
+<section class="hero-deal mb-3"><div class="small-caps kicker">Near-expiry deals · {{ COUNTRY|loc:LANG }}</div><h1 class="m-0" style="font-size:30px">Save before it expires</h1>
+<p class="m-0 mt-1" style="max-width:560px">Stock close to its expiry date, at a lower price. Every deal shows its lot number, expiry date and months remaining, and you confirm them at checkout.</p></section>
+<form class="d-flex flex-wrap gap-2 mb-3 align-items-center" method="get">
+  <select name="category" class="form-select w-auto" onchange="this.form.submit()"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if request.GET.category == c.slug %}selected{% endif %}>{{ c|loc:LANG }}</option>{% endfor %}</select>
+  <select name="species" class="form-select w-auto" onchange="this.form.submit()"><option value="">All animals</option>{% for s in species %}<option value="{{ s.slug }}" {% if request.GET.species == s.slug %}selected{% endif %}>{{ s|loc:LANG }}</option>{% endfor %}</select>
+  <select name="off" class="form-select w-auto" onchange="this.form.submit()"><option value="0">Any discount</option>{% for o in "20 30 40"|make_list %}{% endfor %}<option value="20" {% if min_off == 20 %}selected{% endif %}>20% off or more</option><option value="30" {% if min_off == 30 %}selected{% endif %}>30% off or more</option><option value="40" {% if min_off == 40 %}selected{% endif %}>40% off or more</option></select>
+  <span class="ms-auto small text-muted">{{ deals|length }} deal(s), sorted by expiry date then delivery time</span>
+</form>
+{% if deals %}<div class="pgrid">{% for d in deals %}{% pcard d.listing d %}{% endfor %}</div>
+{% else %}<div class="zcard empty"><i class="bi bi-lightning-charge"></i>No deals match right now. Save a supplier to hear about its next deal.</div>{% endif %}
+{% endblock %}

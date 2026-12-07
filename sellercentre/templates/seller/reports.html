@@ -1,0 +1,15 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+{% for k, t, d, icon in reports %}{% endfor %}
+<div class="col-md-6 col-xl-3"><a class="zcard zcard-pad d-block text-reset h-100" href="?export=products"><i class="bi bi-file-earmark-excel fs-3 text-teal"></i><div class="fw-800 mt-1">Sales by product</div><div class="small text-muted">Units and value, with deal units</div></a></div>
+<div class="col-md-6 col-xl-3"><a class="zcard zcard-pad d-block text-reset h-100" href="?export=orders"><i class="bi bi-file-earmark-excel fs-3 text-teal"></i><div class="fw-800 mt-1">Orders</div><div class="small text-muted">Every order with VAT and totals</div></a></div>
+<div class="col-md-6 col-xl-3"><a class="zcard zcard-pad d-block text-reset h-100" href="?export=payments"><i class="bi bi-file-earmark-excel fs-3 text-teal"></i><div class="fw-800 mt-1">Payments received</div><div class="small text-muted">Transfers confirmed and cash collected</div></a></div>
+<div class="col-md-6 col-xl-3"><a class="zcard zcard-pad d-block text-reset h-100" href="/seller/stock/?export=1"><i class="bi bi-file-earmark-excel fs-3 text-teal"></i><div class="fw-800 mt-1">Stock by expiry</div><div class="small text-muted">Every batch, free and reserved</div></a></div>
+</div>
+<section class="zcard"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">Invoices</h2></div><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Invoice</th><th>Order</th><th>Issued</th><th class="text-end">VAT</th><th class="text-end">Total</th><th class="text-end">Credited</th></tr></thead><tbody>
+{% for i in invoices %}<tr><td><a href="/seller/orders/{{ i.order.reference }}/invoice/" target="_blank">{{ i.number }}</a></td><td>{{ i.order.reference }}</td><td>{{ i.issued_at|date:"d M Y" }}</td><td class="text-end">{{ i.vat|money:COUNTRY }}</td><td class="text-end fw-bold">{{ i.total|money:COUNTRY }}</td><td class="text-end">{% if i.credited %}{{ i.credited|money:COUNTRY }}{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted small p-3">No invoices yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

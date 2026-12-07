@@ -1,0 +1,17 @@
+{% load static zv %}<!doctype html>
+<html lang="{{ LANG }}" dir="{{ DIR }}"><head>{% include "zv/head.html" %}<link rel="manifest" href="/manifest.webmanifest"><title>Choose your country · Zoovita</title></head>
+<body>
+<div class="zv-header pb-5"><div class="container" style="max-width:640px"><div class="d-flex align-items-center justify-content-between pt-2"><span class="brand">{% logo 40 %}Zoovita</span>
+<div class="d-flex gap-2"><a class="hbtn" href="/lang/en/?next={{ request.get_full_path|urlencode }}">EN</a><a class="hbtn" href="/lang/ar/?next={{ request.get_full_path|urlencode }}">ع</a></div></div>
+<h1 class="mt-4 mb-1" style="font-size:30px">Where are you buying?</h1>
+<p class="mb-2" style="color:var(--teal-soft)">You will see the suppliers, products and prices of your country, in its currency.</p></div></div>
+<main class="container py-4" style="max-width:640px;margin-top:-34px">
+  <div class="d-grid gap-3">
+  {% for c in countries %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="code" value="{{ c.code }}"><input type="hidden" name="next" value="{{ next }}">
+      <button class="country-card {% if c.code == request.session.country %}active{% endif %}"><span class="flag">{{ c.flag }}</span><span class="text-start"><span class="d-block fw-800 fs-5">{{ c|loc:LANG }}</span><span class="small text-muted">Prices in {{ c.currency }}{% if c.vat_rate %} · VAT {{ c.vat_rate|floatformat:0 }}% included{% else %} · no VAT{% endif %}</span></span><i class="bi bi-chevron-right ms-auto text-muted"></i></button>
+    </form>
+  {% endfor %}
+  </div>
+  <p class="small text-muted mt-4 text-center">You can change country at any time. Your cart is emptied when you do, and a business verified in one country must be verified again in another.</p>
+</main></body></html>

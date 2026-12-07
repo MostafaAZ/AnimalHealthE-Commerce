@@ -1,0 +1,11 @@
+{% load zv %}<!doctype html><html lang="{{ LANG }}" dir="{{ DIR }}"><head>{% include "zv/head.html" %}<title>Pick list {{ order.reference }}</title></head>
+<body class="bg-white p-4"><div style="max-width:800px;margin:auto">
+<div class="d-flex justify-content-between align-items-start mb-3"><div><h1 class="fs-3 m-0">Pick list · {{ order.reference }}</h1><div class="text-muted">{{ shop.name }} · {{ order.placed_at|date:"d M Y" }}</div></div><button class="btn btn-zv no-print" onclick="print()"><i class="bi bi-printer"></i> Print</button></div>
+<p><b>Deliver to:</b> {{ order.buyer.display_name }}, {{ order.address_text }}, {{ order.contact_phone }}</p>
+{% if order.has_cold_chain %}<div class="note mb-3"><i class="bi bi-snow"></i> Contains cold-chain lines: pack with ice packs, 2-8 °C.</div>{% endif %}
+<table class="table table-zv border"><thead><tr><th>✓</th><th>Product</th><th>Lot</th><th>Expiry</th><th>Location</th><th class="text-end">Qty</th></tr></thead><tbody>
+{% for l in lines %}{% for r in l.reservations.all %}{% if r.status != 'released' %}<tr><td>☐</td><td>{{ l.product_name }}{% if l.cold_chain %} <i class="bi bi-snow"></i>{% endif %}</td><td><b>{{ r.batch.lot_no }}</b></td><td>{{ r.batch.expiry_date|date:"d M Y" }}</td><td>{{ r.batch.location }}</td><td class="text-end fw-bold">{{ r.qty }}</td></tr>{% endif %}{% endfor %}{% endfor %}
+</tbody></table>
+<p class="small text-muted">Batches are allocated first expiry, first out. Pick exactly these lots.</p>
+<div class="mt-5 d-flex gap-5 small"><div>Picked by: ______________</div><div>Checked by: ______________</div></div>
+</div></body></html>

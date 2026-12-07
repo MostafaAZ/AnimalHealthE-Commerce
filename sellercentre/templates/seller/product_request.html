@@ -1,0 +1,10 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}Request a product{% endblock %}
+{% block heading %}Request a new catalogue product{% endblock %}
+{% block content %}
+<div class="row g-3"><div class="col-xl-7"><div class="zcard zcard-pad"><p class="small text-muted">Only products registered in {{ COUNTRY.name }} can be sold. Compliance checks the registration before the product is added to the catalogue for every seller.</p>
+<form method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<div class="row">{% for field in form %}<div class="{% if field.name == 'species' %}col-12{% else %}col-md-6{% endif %}">{% if field.name == 'species' %}<label class="form-label">Species</label><div class="d-flex flex-wrap gap-3 mb-3">{% for c in field %}<label class="form-check">{{ c.tag }} {{ c.choice_label }}</label>{% endfor %}</div>{% else %}{% include "zv/field.html" %}{% endif %}</div>{% endfor %}</div>
+<button class="btn btn-zv">Send request</button></form></div></div>
+<div class="col-xl-5"><div class="zcard zcard-pad"><h2 class="fs-6">Your requests</h2>{% for p in mine %}<div class="d-flex justify-content-between small py-1 border-bottom"><span>{{ p.name_en }}</span>{% status_tag p.status p.get_status_display %}</div>{% if p.review_note %}<div class="small text-muted">{{ p.review_note }}</div>{% endif %}{% empty %}<p class="small text-muted m-0">None yet.</p>{% endfor %}</div></div></div>
+{% endblock %}

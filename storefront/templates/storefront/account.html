@@ -1,0 +1,18 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="zcard-teal p-4 mb-3 d-flex flex-wrap align-items-center gap-3"><span class="avatar" style="width:64px;height:64px;font-size:22px">{{ user.initials }}</span>
+  <div class="flex-grow-1 mw-0"><h1 class="fs-3 m-0">{{ buyer.display_name }}</h1><div class="lead-ink small">{{ user.email }} · {{ buyer.get_kind_display }}{% if buyer.business_type %} · {{ buyer.get_business_type_display }}{% endif %} · {{ COUNTRY.flag }} {{ COUNTRY|loc:LANG }}</div>
+  <div class="mt-2 d-flex flex-wrap gap-1">{% if buyer.is_business %}{% status_tag buyer.status buyer.get_status_display %}{% endif %}{% if buyer.rx_permission %}<span class="tag tag-rx">May buy prescription-only</span>{% endif %}{% if buyer.business_only_permission %}<span class="tag tag-biz">May buy business-only</span>{% endif %}{% if buyer.cold_chain_receiving %}<span class="tag tag-cold">Cold-chain receiving</span>{% endif %}{% if not buyer.cod_allowed %}<span class="tag tag-exp">Cash on delivery withdrawn</span>{% endif %}</div></div>
+  <a class="btn btn-ghost" href="/logout/">Sign out</a></div>
+{% include "storefront/account_nav.html" %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="stat mint"><div class="num">{{ open_orders }}</div><div class="lbl">Open orders</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat blush"><div class="num">{{ savings|money:COUNTRY }}</div><div class="lbl">Saved on deals</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat sand"><div class="num">{{ deal_units }}</div><div class="lbl">Units rescued from expiry</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat sky"><div class="num">{{ docs|length }}</div><div class="lbl">Verification documents</div></div></div>
+</div>
+{% if buyer.is_business and buyer.status != 'verified' %}<div class="note note-warn mb-3"><i class="bi bi-shield-exclamation"></i> Until your business is verified you can buy non-restricted products only. <a href="/account/verification/">Upload documents</a></div>{% endif %}
+<div class="section-head"><h2>Recent orders</h2><a href="/orders/">All orders</a></div>
+{% for o in recent %}<a class="zcard shop-row text-reset mb-2" href="/orders/{{ o.reference }}/"><span class="shop-logo" style="background:{{ o.shop.color }}">{{ o.shop.initials }}</span><span class="flex-grow-1 mw-0"><span class="fw-800 d-block">{{ o.shop.name }}</span><span class="small text-muted">{{ o.reference }} · {{ o.placed_at|date:"d M Y" }}</span></span><span class="text-end"><span class="d-block fw-800">{{ o.total|money:COUNTRY }}</span>{% status_tag o.status o.get_status_display %}</span></a>{% empty %}<div class="zcard empty"><i class="bi bi-box-seam"></i>No orders yet.</div>{% endfor %}
+{% endblock %}

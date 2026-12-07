@@ -1,0 +1,64 @@
+{% load static zv %}<!doctype html>
+<html lang="{{ LANG }}" dir="{{ DIR }}">
+<head>
+{% include "zv/head.html" %}
+<link rel="manifest" href="/manifest.webmanifest">
+<title>{% block title %}Zoovita{% endblock %} · Zoovita</title>
+{% block head %}{% endblock %}
+</head>
+<body class="has-bottom-nav">
+<header class="zv-header no-print">
+  <div class="container-xl d-flex flex-wrap align-items-center gap-2 gap-lg-3">
+    <a class="brand" href="/">{% logo 38 %}<span>Zoovita</span></a>
+    <form class="zv-search order-last order-lg-0" action="/search/" role="search">
+      <i class="bi bi-search"></i><label class="visually-hidden" for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search products, active ingredients or suppliers">
+    </form>
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      <div class="dropdown">
+        <button class="hbtn" data-bs-toggle="dropdown" aria-label="Country and language"><span class="flag">{{ COUNTRY.flag }}</span><span class="d-none d-sm-inline">{{ COUNTRY|loc:LANG }} · {{ COUNTRY.currency }}</span><i class="bi bi-chevron-down small"></i></button>
+        <div class="dropdown-menu dropdown-menu-end p-2" style="min-width:240px">
+          <div class="small-caps text-faint px-2 pt-1">Country</div>
+          {% for c in ALL_COUNTRIES %}<form method="post" action="/choose-country/">{% csrf_token %}<input type="hidden" name="code" value="{{ c.code }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="dropdown-item rounded-3 d-flex gap-2 {% if c == COUNTRY %}active{% endif %}" {% if c == COUNTRY %}style="background:var(--mint);color:var(--teal)"{% endif %}><span>{{ c.flag }}</span>{{ c|loc:LANG }}<span class="ms-auto text-muted small">{{ c.currency }}</span></button></form>{% endfor %}
+          <hr class="my-2"><div class="small-caps text-faint px-2">Language</div>
+          <a class="dropdown-item rounded-3" href="/lang/en/?next={{ request.get_full_path|urlencode }}">English</a>
+          <a class="dropdown-item rounded-3" href="/lang/ar/?next={{ request.get_full_path|urlencode }}">العربية</a>
+        </div>
+      </div>
+      <a class="deliver-to d-none d-md-flex" href="{% if BUYER %}/account/addresses/{% else %}/login/?next=/account/addresses/{% endif %}"><small>Deliver to</small>{{ DELIVERY_AREA|loc:LANG|default:"Choose address" }}</a>
+      {% if user.is_authenticated %}
+        <a class="hbtn d-none d-lg-inline-flex" href="/account/notifications/" aria-label="Notifications"><i class="bi bi-bell"></i>{% if unread_count %}<span class="dot"></span>{% endif %}</a>
+        <a class="hbtn d-none d-lg-inline-flex" href="/account/saved/" aria-label="Saved"><i class="bi bi-heart"></i></a>
+        <a class="hbtn cart d-none d-lg-inline-flex" href="/cart/"><i class="bi bi-bag"></i>Cart{% if cart_count %} · {{ cart_count }}{% endif %}</a>
+        <a class="avatar d-none d-lg-inline-flex" href="/account/" aria-label="Account">{{ user.initials }}</a>
+      {% else %}
+        <a class="hbtn" href="/login/?next={{ request.get_full_path|urlencode }}"><i class="bi bi-person"></i><span class="d-none d-sm-inline">Sign in</span></a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main class="container-xl py-3 py-lg-4">
+  {% include "zv/messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="container-xl pb-5 pt-2 small text-muted no-print d-none d-lg-block">
+  <div class="d-flex flex-wrap gap-3 border-top pt-3">
+    <span>Zoovita · animal-health marketplace for Egypt, Saudi Arabia, Kuwait and the UAE</span>
+    <span class="ms-auto">Buyers pay sellers directly by bank transfer or cash on delivery.</span>
+    <a href="/seller/">Sell on Zoovita</a>
+  </div>
+</footer>
+{% with p=request.path %}
+<nav class="bottom-nav d-lg-none no-print" aria-label="App navigation">
+  <a href="/" class="{% if p == '/' %}active{% endif %}"><i class="bi bi-house-door"></i>Home</a>
+  <a href="/deals/" class="{% if p == '/deals/' %}active{% endif %}"><i class="bi bi-lightning-charge"></i>Deals</a>
+  <a href="/suppliers/" class="{% if '/suppliers/' in p or '/s/' in p %}active{% endif %}"><i class="bi bi-shop"></i>Suppliers</a>
+  <a href="/cart/" class="{% if '/cart/' in p or '/checkout/' in p %}active{% endif %}"><i class="bi bi-bag"></i>Cart{% if cart_count %}<span class="badge-n">{{ cart_count }}</span>{% endif %}</a>
+  <a href="/account/" class="{% if '/account/' in p or '/orders/' in p %}active{% endif %}"><i class="bi bi-person"></i>Account</a>
+</nav>
+{% endwith %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

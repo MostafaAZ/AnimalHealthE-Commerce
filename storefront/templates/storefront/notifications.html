@@ -1,0 +1,6 @@
+{% extends "storefront/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1 class="fs-3 mb-3">Notifications</h1>{% include "storefront/account_nav.html" %}
+<div class="zcard">{% for n in items %}<a class="d-flex gap-3 p-3 border-bottom text-reset" href="{{ n.url|default:'#' }}"><i class="bi {{ n.icon }} fs-5 text-teal"></i><div class="flex-grow-1"><div class="{% if not n.is_read %}fw-800{% endif %}">{{ n.text }}</div><div class="small text-faint">{{ n.created_at|timesince }} ago</div></div></a>{% empty %}<div class="empty"><i class="bi bi-bell"></i>No notifications.</div>{% endfor %}</div>
+{% endblock %}

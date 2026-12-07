@@ -1,0 +1,29 @@
+{% extends "storefront/base.html" %}{% load static zv %}
+{% block title %}Suppliers{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3"><h1 class="fs-3 m-0">Suppliers in {{ COUNTRY|loc:LANG }}</h1>
+  <div class="ms-auto chips"><a class="chip {% if not request.GET.delivers %}active{% endif %}" href="?">All</a>{% if area %}<a class="chip {% if request.GET.delivers %}active{% else %}t-mint{% endif %}" href="?delivers=1">Deliver to {{ area|loc:LANG }}</a>{% endif %}</div></div>
+<div class="row g-3">
+  <div class="col-lg-7 order-lg-2"><div id="map" class="mb-3"></div><p class="small text-faint">Map data © OpenStreetMap contributors. The map needs an internet connection; the list works offline.</p></div>
+  <div class="col-lg-5">
+    {% for s in shops %}<a class="zcard shop-row text-reset mb-2" href="/s/{{ s.slug }}/">
+      <span class="shop-logo" style="background:{{ s.color }}">{{ s.initials }}</span>
+      <span class="mw-0 flex-grow-1"><span class="d-flex gap-2 align-items-center"><span class="fw-800 text-truncate">{{ s.name }}</span>{{ s.rating_value|stars }}</span>
+        <span class="small text-muted d-block text-truncate">{{ s.area|loc:LANG }} · {{ s.n_listings }} products</span>
+        <span class="d-flex flex-wrap gap-1 mt-1">{% if s.zone %}<span class="tag tag-ok"><i class="bi bi-truck"></i> {{ s.zone.hours|hours_label }}</span>{% elif area %}<span class="tag tag-grey">Does not deliver to you</span>{% endif %}{% if s.cold_chain %}<span class="tag tag-cold"><i class="bi bi-snow"></i> Cold chain</span>{% endif %}{% if s.accepts_cod %}<span class="tag tag-grey">Cash on delivery</span>{% endif %}</span></span>
+      <i class="bi bi-chevron-right text-muted"></i></a>
+    {% empty %}<div class="zcard empty"><i class="bi bi-shop"></i>No suppliers deliver here yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+(function(){
+  const shops=[{% for s in shops %}{% if s.lat %}{n:"{{ s.name|escapejs }}",u:"/s/{{ s.slug }}/",lat:{{ s.lat }},lng:{{ s.lng }},d:{% if s.zone %}true{% else %}false{% endif %}},{% endif %}{% endfor %}];
+  const map=L.map('map').setView([{{ COUNTRY.lat }},{{ COUNTRY.lng }}],{{ COUNTRY.zoom }});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+  shops.forEach(s=>L.circleMarker([s.lat,s.lng],{radius:9,color:'#fff',weight:2,fillColor:s.d?'#0E4D45':'#C8A27A',fillOpacity:1}).addTo(map).bindPopup('<a href="'+s.u+'"><b>'+s.n+'</b></a>'));
+  {% if area %}L.circleMarker([{{ area.lat }},{{ area.lng }}],{radius:7,color:'#fff',weight:2,fillColor:'#E8604C',fillOpacity:1}).addTo(map).bindPopup('You');{% endif %}
+})();
+</script>{% endblock %}

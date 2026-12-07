@@ -1,0 +1,6 @@
+{% extends "storefront/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1 class="fs-3 mb-3">Messages</h1>{% include "storefront/account_nav.html" %}
+{% for r in rows %}<a class="zcard shop-row text-reset mb-2" href="/account/messages/{{ r.shop.slug }}/"><span class="shop-logo" style="background:{{ r.shop.color }}">{{ r.shop.initials }}</span><span class="flex-grow-1 mw-0"><span class="fw-800 d-block">{{ r.shop.name }}</span><span class="small text-muted text-truncate d-block">{{ r.last.body }}</span></span><span class="small text-faint">{{ r.last.at|date:"d M" }}</span></a>{% empty %}<div class="zcard empty"><i class="bi bi-chat-dots"></i>No messages yet. Open a supplier page to write to it.</div>{% endfor %}
+{% endblock %}

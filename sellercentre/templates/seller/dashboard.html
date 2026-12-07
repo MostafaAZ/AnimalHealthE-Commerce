@@ -1,0 +1,35 @@
+{% extends "seller/base.html" %}{% load static zv %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Good {% now "H" as h %}{% if h < "12" %}morning{% elif h < "17" %}afternoon{% else %}evening{% endif %}, {{ user.first_name }}{% endblock %}
+{% block sub %}<div class="small text-muted">{{ shop.name }} · {{ COUNTRY.flag }} {{ COUNTRY.name }} · {% if rating %}<span class="stars"><i class="bi bi-star-fill"></i> {{ rating }}</span>{% endif %}</div>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><a class="stat blush d-block text-reset" href="/seller/orders/?tab=accept"><div class="num">{{ n_accept }}</div><div class="lbl">Orders to accept</div></a></div>
+  <div class="col-6 col-xl-3"><a class="stat sky d-block text-reset" href="/seller/orders/?tab=payments"><div class="num">{{ n_pay }}</div><div class="lbl">Transfer receipts to confirm</div></a></div>
+  <div class="col-6 col-xl-3"><a class="stat mint d-block text-reset" href="/seller/orders/?tab=dispatch"><div class="num">{{ n_dispatch }}</div><div class="lbl">Orders to dispatch</div></a></div>
+  <div class="col-6 col-xl-3"><a class="stat sand d-block text-reset" href="/seller/deals/"><div class="num">{{ n_near }}</div><div class="lbl">Near-expiry batches not on deal</div></a></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-8">
+    <section class="zcard zcard-pad mb-3"><div class="d-flex flex-wrap justify-content-between align-items-baseline mb-2"><h2 class="fs-5 m-0">Sales, last 14 days</h2><span class="small text-muted">30 days: <b class="text-body">{{ sales.s|default:0|money:COUNTRY }}</b> from {{ sales.n }} orders · deals {{ deal_sales|money:COUNTRY }}</span></div>
+      <div style="height:220px"><canvas id="sales"></canvas></div></section>
+    {% if urgent %}<section class="zcard mb-3"><div class="zcard-pad pb-2 d-flex justify-content-between"><h2 class="fs-5 m-0">Waiting for you to accept</h2><a class="small fw-bold" href="/seller/orders/?tab=accept">All</a></div>
+      <div class="table-wrap"><table class="table table-zv"><tbody>{% for o in urgent %}<tr><td><a class="fw-bold" href="/seller/orders/{{ o.reference }}/">{{ o.reference }}</a><div class="small text-muted">{{ o.buyer.display_name }} · {{ o.area|loc:LANG }}</div></td><td>{{ o.get_payment_method_display }}</td><td class="text-end fw-bold">{{ o.total|money:COUNTRY }}</td><td class="text-end"><span class="tag {% if o.accept_by|until == 'overdue' %}tag-exp{% else %}tag-warn{% endif %}"><i class="bi bi-clock"></i> {{ o.accept_by|until }}</span></td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+    {% if near_no_deal %}<section class="zcard mb-3"><div class="zcard-pad pb-2 d-flex justify-content-between"><h2 class="fs-5 m-0">Turn near-expiry stock into sales</h2><a class="small fw-bold" href="/seller/deals/">All {{ n_near }}</a></div>
+      <div class="table-wrap"><table class="table table-zv"><tbody>{% for b in near_no_deal %}<tr><td><span class="fw-bold">{{ b.listing.product.name_en }}</span><div class="small text-muted">Lot {{ b.lot_no }} · {{ b.free_qty }} units</div></td><td><span class="tag tag-exp">{{ b.expiry_date|expiry_label }}</span></td><td class="text-end"><a class="btn btn-coral btn-sm" href="/seller/deals/new/{{ b.pk }}/">Post deal</a></td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+  </div>
+  <div class="col-xl-4">
+    <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Reminders</h2>
+      {% for r in reminders %}<div class="d-flex gap-2 py-2 border-bottom small"><i class="bi {% if r.kind == 'near_expiry' %}bi-hourglass-split text-coral{% elif r.kind == 'dispose' %}bi-trash text-coral{% else %}bi-bell text-teal{% endif %} mt-1"></i><div class="flex-grow-1"><a class="text-reset" href="{{ r.url }}">{{ r.text }}</a>
+        <form method="post" action="/seller/reminders/{{ r.pk }}/" class="d-flex gap-2 mt-1">{% csrf_token %}<button class="btn btn-ghost btn-sm py-0" name="action" value="snooze">Remind me in a week</button><button class="btn btn-soft btn-sm py-0" name="action" value="done">Done</button></form></div></div>
+      {% empty %}<p class="small text-muted m-0">Nothing to remind you of.</p>{% endfor %}</section>
+    <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Shop health</h2><dl class="kv small">
+      <dt>Acceptance rate</dt><dd>{{ metrics.acceptance }}%</dd><dt>On-time delivery</dt><dd>{% if metrics.on_time is not None %}{{ metrics.on_time }}%{% else %}–{% endif %}</dd><dt>Cancellation rate</dt><dd>{{ metrics.cancellation }}%</dd><dt>Active deals</dt><dd>{{ active_deals }}</dd>
+      <dt>Plan</dt><dd>{% if sub %}{{ sub.plan.name }} until {{ sub.end|date:"d M Y" }}{% else %}<a href="/seller/shop/subscription/">None</a>{% endif %}</dd>{% if shop.warnings %}<dt>Warnings</dt><dd class="text-coral">{{ shop.warnings }}</dd>{% endif %}</dl></section>
+    {% if low_stock %}<section class="zcard zcard-pad"><h2 class="fs-5">Low stock</h2>{% for l in low_stock %}<a class="d-flex justify-content-between small py-1 text-reset" href="/seller/listings/{{ l.pk }}/"><span>{{ l.product.name_en }}</span><span class="fw-bold {% if not l.available %}text-coral{% endif %}">{{ l.available }} left</span></a>{% endfor %}</section>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script><script>
+new Chart(document.getElementById('sales'),{type:'bar',data:{labels:[{% for d, v in days %}"{{ d }}",{% endfor %}],datasets:[{data:[{% for d, v in days %}{{ v }},{% endfor %}],backgroundColor:'#0E4D45',borderRadius:8,maxBarThickness:28}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'#ECE5DA'},border:{display:false}}}}});
+</script>{% endblock %}

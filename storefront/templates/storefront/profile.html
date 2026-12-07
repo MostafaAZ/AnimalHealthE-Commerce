@@ -1,0 +1,7 @@
+{% extends "storefront/base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1 class="fs-3 mb-3">Profile</h1>{% include "storefront/account_nav.html" %}
+<div class="row g-3"><div class="col-lg-6"><div class="zcard zcard-pad"><form method="post">{% csrf_token %}{% include "zv/form.html" %}<div class="mb-3"><label class="form-label">Email</label><input class="form-control" value="{{ user.email }}" disabled></div><button class="btn btn-zv">Save</button></form></div></div>
+<div class="col-lg-6"><div class="zcard zcard-pad"><h2 class="fs-6">Delete my account</h2><p class="small text-muted">We will delete your personal data, except what the law requires us to keep, such as invoices.</p>{% if user.deletion_requested %}<div class="note small">Requested on {{ user.deletion_requested|date:"d M Y" }}.</div>{% else %}<form method="post">{% csrf_token %}<button class="btn btn-danger-soft" name="action" value="delete" onclick="return confirm('Request deletion of your account?')">Request deletion</button></form>{% endif %}</div></div></div>
+{% endblock %}

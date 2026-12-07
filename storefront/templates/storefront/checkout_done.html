@@ -1,0 +1,10 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}Order placed{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:640px">
+  <div class="zcard-teal p-4 mb-3 text-center"><i class="bi bi-check-circle-fill" style="font-size:48px;color:#BFE3D9"></i><h1 class="fs-3 mt-2">Thank you, your order{{ orders|length|pluralize }} {{ orders|length|pluralize:"is,are" }} placed</h1><p class="m-0 lead-ink">Each shop has been notified. Your stock is reserved.</p></div>
+  {% for o in orders %}<a class="zcard shop-row text-reset mb-2" href="/orders/{{ o.reference }}/"><span class="shop-logo" style="background:{{ o.shop.color }}">{{ o.shop.initials }}</span><span class="flex-grow-1 mw-0"><span class="fw-800 d-block">{{ o.reference }} · {{ o.shop.name }}</span><span class="small text-muted">{{ o.get_payment_method_display }} · {{ o.total|money:COUNTRY }}</span></span>{% status_tag o.status o.get_status_display %}</a>{% endfor %}
+  <div class="note mt-3 small"><b>What happens next:</b> each shop accepts within 24 hours. For bank transfer you then see the shop's bank details and upload your receipt within 48 hours. For cash on delivery, pay the driver.</div>
+  <div class="text-center mt-3"><a class="btn btn-zv" href="/orders/">My orders</a></div>
+</div>
+{% endblock %}

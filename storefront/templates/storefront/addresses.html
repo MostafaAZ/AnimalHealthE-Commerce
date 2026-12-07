@@ -1,0 +1,24 @@
+{% extends "storefront/base.html" %}{% load static zv %}
+{% block title %}Addresses{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<h1 class="fs-3 mb-3">Delivery addresses</h1>{% include "storefront/account_nav.html" %}
+<div class="row g-3">
+  <div class="col-lg-5">{% for a in addresses %}<div class="zcard zcard-pad mb-2 d-flex gap-2"><i class="bi bi-geo-alt-fill text-coral fs-4"></i><div class="flex-grow-1"><div class="fw-800">{{ a.label }}{% if a.is_default %} <span class="tag tag-ok">Default</span>{% endif %}</div><div class="small text-muted">{{ a.one_line }}<br>{{ a.phone }}</div></div><div class="d-flex flex-column gap-1"><a class="btn btn-ghost btn-sm" href="?edit={{ a.pk }}">Edit</a><form method="post">{% csrf_token %}<button class="btn btn-danger-soft btn-sm w-100" name="delete" value="{{ a.pk }}">Delete</button></form></div></div>{% empty %}<div class="zcard empty"><i class="bi bi-geo-alt"></i>No addresses yet.</div>{% endfor %}</div>
+  <div class="col-lg-7"><div class="zcard zcard-pad"><h2 class="fs-5">{% if edit %}Edit address{% else %}Add an address{% endif %}</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% include "zv/form.html" %}
+    <div id="map" style="height:240px" class="mb-2"></div><p class="small text-faint">Tap the map to pin the exact location.</p>
+    <button class="btn btn-zv">Save address</button></form></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script><script>
+(function(){const lat=document.getElementById('id_lat'),lng=document.getElementById('id_lng'),area=document.getElementById('id_area');
+const areas={ {% for a in areas %}"{{ a.pk }}":[{{ a.lat }},{{ a.lng }}],{% endfor %} };
+const start=lat.value?[+lat.value,+lng.value]:[{{ COUNTRY.lat }},{{ COUNTRY.lng }}];
+const map=L.map('map').setView(start,lat.value?14:{{ COUNTRY.zoom }});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+let m=lat.value?L.marker(start).addTo(map):null;
+function put(ll){if(m)m.setLatLng(ll);else m=L.marker(ll).addTo(map);lat.value=ll[0].toFixed(6);lng.value=ll[1].toFixed(6)}
+map.on('click',e=>put([e.latlng.lat,e.latlng.lng]));
+area.addEventListener('change',()=>{const c=areas[area.value];if(c){map.setView(c,12);put(c)}});})();
+</script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}Saved{% endblock %}
+{% block content %}
+<h1 class="fs-3 mb-3">Saved</h1>{% include "storefront/account_nav.html" %}
+<p class="small text-muted">We tell you when a saved supplier posts a deal or a saved product gets a deal.</p>
+<div class="section-head"><h2>Products</h2></div>
+{% if listings %}<div class="pgrid mb-4">{% for l in listings %}{% pcard l %}{% endfor %}</div>{% else %}<p class="text-muted small">No saved products.</p>{% endif %}
+<div class="section-head"><h2>Suppliers</h2></div>
+<div class="row g-2">{% for s in shops %}<div class="col-md-6"><a class="zcard shop-row text-reset" href="/s/{{ s.slug }}/"><span class="shop-logo" style="background:{{ s.color }}">{{ s.initials }}</span><span class="fw-800">{{ s.name }}</span></a></div>{% empty %}<p class="text-muted small">No saved suppliers.</p>{% endfor %}</div>
+{% endblock %}

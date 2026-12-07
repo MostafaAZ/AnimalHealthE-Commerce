@@ -1,0 +1,47 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}Animal-health marketplace{% endblock %}
+{% block content %}
+<nav class="chips mb-3" aria-label="Categories">
+  <a class="chip active" href="/search/">All</a>
+  {% for s in species %}<a class="chip t-sand" href="/search/?species={{ s.slug }}">{{ s.emoji }} {{ s|loc:LANG }}</a>{% endfor %}
+  {% for c in categories %}<a class="chip t-{{ c.tint }}" href="/search/?category={{ c.slug }}"><i class="bi {{ c.icon }}"></i>{{ c|loc:LANG }}</a>{% endfor %}
+</nav>
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><section class="hero-deal h-100 d-flex flex-column justify-content-center gap-2">
+    <div class="small-caps kicker">This week in {{ COUNTRY|loc:LANG }}</div>
+    <h1 class="m-0" style="font-size:34px">Save before it expires</h1>
+    <p class="m-0" style="max-width:470px">{{ stats.deals }} near-expiry deals from {{ stats.shops }} verified suppliers. Every deal shows its lot number and expiry date.</p>
+    <div><a class="btn btn-coral mt-2" href="/deals/">Browse deals</a></div>
+  </section></div>
+  <div class="col-lg-4"><section class="zcard zcard-pad h-100 d-flex flex-column gap-2">
+    <div class="small-caps text-coral">Zoovita assistant</div>
+    <h2 class="m-0 fs-5">Not sure what to order?</h2>
+    <p class="m-0 small text-muted">Tell us your animals and herd size. We'll build a basket from sellers in your country.</p>
+    <div class="mt-auto"><a class="btn btn-soft" href="/advisor/">Suggest an order</a></div>
+  </section></div>
+</div>
+
+{% if deals %}<section class="mb-4">
+  <div class="section-head"><h2>Save before it expires</h2><a href="/deals/">See all</a></div>
+  <div class="pgrid">{% for d in deals %}{% pcard d.listing d %}{% endfor %}</div>
+</section>{% endif %}
+
+{% if recommended %}<section class="mb-4">
+  <div class="section-head"><h2>Recommended for you</h2><a href="/search/">See all</a></div>
+  <div class="pgrid">{% for l in recommended %}{% pcard l %}{% endfor %}</div>
+</section>{% endif %}
+
+{% if trending %}<section class="mb-4">
+  <div class="section-head"><h2>Trending in {{ COUNTRY|loc:LANG }}</h2></div>
+  <div class="pgrid">{% for l in trending %}{% pcard l %}{% endfor %}</div>
+</section>{% endif %}
+
+<section class="mb-4">
+  <div class="section-head"><h2>{% if area %}Fast delivery to {{ area|loc:LANG }}{% else %}Suppliers near you{% endif %}</h2><a href="/suppliers/">All suppliers</a></div>
+  <div class="row g-3">{% for s in fast %}<div class="col-md-6 col-lg-4"><a class="zcard shop-row text-reset" href="/s/{{ s.slug }}/">
+    <span class="shop-logo" style="background:{{ s.color }}">{{ s.initials }}</span>
+    <span class="mw-0"><span class="d-block fw-800 text-truncate">{{ s.name }}</span><span class="small text-muted d-block text-truncate">{{ s.tagline }}</span>
+    {% if s.zone %}<span class="tag tag-ok mt-1"><i class="bi bi-truck"></i> {{ s.zone.hours|hours_label }} · {{ s.zone.fee|money:COUNTRY }}</span>{% endif %}</span>
+  </a></div>{% empty %}<p class="text-muted">No suppliers yet.</p>{% endfor %}</div>
+</section>
+{% endblock %}

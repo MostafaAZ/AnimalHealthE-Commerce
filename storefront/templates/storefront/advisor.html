@@ -1,0 +1,19 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}Suggest an order{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4"><div class="zcard zcard-pad"><div class="small-caps text-coral mb-1">Zoovita assistant</div><h1 class="fs-4">Tell us about your animals</h1>
+    <form method="get">{% include "zv/form.html" %}<button class="btn btn-zv w-100">Suggest a basket</button></form>
+    <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle"></i> Suggestions are general advice and do not replace a veterinarian. Prescription-only products are never suggested, and every line is checked again at checkout.</p></div></div>
+  <div class="col-lg-8">
+    {% if basket is not None %}
+      {% if basket %}<form method="post">{% csrf_token %}<div class="zcard"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">Suggested basket</h2><p class="small text-muted m-0">From sellers in {{ COUNTRY|loc:LANG }}. Change quantities or set 0 to drop a line.</p></div>
+        <div class="table-wrap"><table class="table table-zv"><thead><tr><th>Product</th><th>Seller</th><th class="text-end">Price</th><th style="width:110px">Qty</th></tr></thead><tbody>
+        {% for l, q in basket %}<tr><td><a href="/p/{{ l.product.pk }}/" class="fw-bold">{{ l.product|pname:LANG }}</a><div class="small text-muted">{{ l.product.category|loc:LANG }} · {{ l.product.pack_size }}</div></td><td class="small">{{ l.shop.name }}</td><td class="text-end">{{ l.price|money:COUNTRY }}</td><td><input class="form-control form-control-sm" type="number" min="0" max="{{ l.available }}" name="l_{{ l.pk }}" value="{{ q }}"></td></tr>{% endfor %}
+        </tbody></table></div>
+        <div class="zcard-pad pt-2 d-flex justify-content-end">{% if BUYER %}<button class="btn btn-coral"><i class="bi bi-bag-plus"></i> Add to cart</button>{% else %}<a class="btn btn-zv" href="/login/?next={{ request.get_full_path|urlencode }}">Sign in to add to cart</a>{% endif %}</div></div></form>
+      {% else %}<div class="zcard empty"><i class="bi bi-basket"></i>No suitable products are listed for these animals in your country yet.</div>{% endif %}
+    {% else %}<div class="zcard empty"><i class="bi bi-stars"></i>Choose your animals and herd size to see a suggested basket.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

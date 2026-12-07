@@ -1,0 +1,26 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}{% if q %}{{ q }}{% elif cat %}{{ cat.name }}{% else %}All products{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-baseline gap-2 mb-2"><h1 class="fs-3 m-0">{% if q %}Results for “{{ q }}”{% elif cat %}{{ cat|loc:LANG }}{% else %}All products{% endif %}</h1><span class="text-muted">{{ count }} product(s)</span></div>
+<div class="chips mb-2">
+  <a class="chip {% if not request.GET.category %}active{% endif %}" href="{% qs category='' page='' %}">All categories</a>
+  {% for c in categories %}<a class="chip {% if request.GET.category == c.slug %}active{% else %}t-{{ c.tint }}{% endif %}" href="{% qs category=c.slug page='' %}">{{ c|loc:LANG }}</a>{% endfor %}
+</div>
+<div class="chips mb-3">
+  {% for s in species %}<a class="chip {% if request.GET.species == s.slug %}active{% else %}t-sand{% endif %}" href="{% if request.GET.species == s.slug %}{% qs species='' page='' %}{% else %}{% qs species=s.slug page='' %}{% endif %}">{{ s.emoji }} {{ s|loc:LANG }}</a>{% endfor %}
+</div>
+<form class="zcard p-2 px-3 mb-3 d-flex flex-wrap gap-3 align-items-center small" method="get">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}{% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}{% if request.GET.species %}<input type="hidden" name="species" value="{{ request.GET.species }}">{% endif %}
+  <label class="form-check m-0"><input class="form-check-input" type="checkbox" name="deals" value="1" {% if request.GET.deals %}checked{% endif %} onchange="this.form.submit()"> Deals only</label>
+  <label class="form-check m-0"><input class="form-check-input" type="checkbox" name="stock" value="1" {% if request.GET.stock %}checked{% endif %} onchange="this.form.submit()"> In stock</label>
+  <label class="form-check m-0"><input class="form-check-input" type="checkbox" name="fast" value="1" {% if request.GET.fast %}checked{% endif %} onchange="this.form.submit()"> Delivery within 24 h</label>
+  <select name="rx" class="form-select form-select-sm w-auto" onchange="this.form.submit()"><option value="">Any prescription status</option><option value="no" {% if request.GET.rx == 'no' %}selected{% endif %}>No prescription needed</option><option value="yes" {% if request.GET.rx == 'yes' %}selected{% endif %}>Prescription only</option></select>
+  <span class="d-flex align-items-center gap-1">Max price <input class="form-control form-control-sm" style="width:100px" type="number" step="any" name="max" value="{{ request.GET.max }}" onchange="this.form.submit()"></span>
+  <select name="sort" class="form-select form-select-sm w-auto ms-auto" onchange="this.form.submit()">{% for k, l in sorts %}{% endfor %}<option value="relevance">Sort: relevance</option><option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Price: low to high</option><option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>Price: high to low</option><option value="new" {% if request.GET.sort == 'new' %}selected{% endif %}>Newest</option></select>
+</form>
+{% if shops %}<div class="d-flex flex-wrap gap-2 mb-3">{% for s in shops %}<a class="chip t-mint" href="/s/{{ s.slug }}/"><i class="bi bi-shop"></i>{{ s.name }}</a>{% endfor %}</div>{% endif %}
+{% if page.object_list %}
+<div class="pgrid">{% for l in page.object_list %}{% pcard l %}{% endfor %}</div>
+{% if page.has_other_pages %}<nav class="d-flex justify-content-center gap-2 mt-4">{% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="{% qs page=page.previous_page_number %}">Previous</a>{% endif %}<span class="align-self-center small text-muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn btn-ghost btn-sm" href="{% qs page=page.next_page_number %}">Next</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="zcard empty"><i class="bi bi-search"></i>No products match. Try another spelling, an active ingredient or fewer filters.</div>{% endif %}
+{% endblock %}

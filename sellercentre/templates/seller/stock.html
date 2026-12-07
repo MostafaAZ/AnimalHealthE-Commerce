@@ -1,0 +1,12 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}Stock by expiry{% endblock %}
+{% block heading %}Stock by expiry{% endblock %}
+{% block actions %}<a class="btn btn-ghost btn-sm" href="?f={{ f }}&export=1"><i class="bi bi-file-earmark-excel"></i> Excel</a>{% endblock %}
+{% block content %}
+<div class="nav-tabs-zv"><a href="?f=all" class="{% if f == 'all' %}active{% endif %}">All batches</a><a href="?f=sellable" class="{% if f == 'sellable' %}active{% endif %}">Sellable</a><a href="?f=near" class="{% if f == 'near' %}active{% endif %}">Near expiry</a><a href="?f=expired" class="{% if f == 'expired' %}active{% endif %}">Expired</a></div>
+<div class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Product</th><th>Lot</th><th>Expiry</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th class="text-end">Free</th><th>Status</th><th>Location</th></tr></thead><tbody>
+{% for b in batches %}<tr><td><a class="fw-bold" href="/seller/listings/{{ b.listing_id }}/">{{ b.listing.product.name_en }}</a></td><td>{{ b.lot_no }}</td><td class="nw">{{ b.expiry_date|date:"d M Y" }}<div class="small text-muted">{{ b.expiry_date|expiry_label }}</div></td><td class="text-end">{{ b.qty_on_hand }}</td><td class="text-end">{{ b.qty_reserved }}</td><td class="text-end fw-bold">{{ b.free_qty }}</td>
+<td>{% status_tag b.status b.get_status_display %}{% if b.expiry_date < cutoff and b.status != 'expired' %} <span class="tag tag-grey">Not sellable</span>{% endif %}{% for d in b.deals.all %}{% if d.status == 'active' %} <span class="tag tag-deal">Deal</span>{% endif %}{% endfor %}</td><td class="small">{{ b.location }}</td></tr>
+{% empty %}<tr><td colspan="8"><div class="empty"><i class="bi bi-box"></i>No batches.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

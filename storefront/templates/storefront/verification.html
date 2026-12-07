@@ -1,0 +1,17 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}Business verification{% endblock %}
+{% block content %}
+<h1 class="fs-3 mb-3">Business verification</h1>{% include "storefront/account_nav.html" %}
+{% if not buyer.is_business %}
+<div class="zcard zcard-pad" style="max-width:640px"><h2 class="fs-5">You have a personal account</h2><p class="small text-muted">Personal accounts can buy non-restricted products, and prescription-only products with a veterinary prescription. Clinics, pharmacies, distributors and farms can switch to a business account to buy at trade conditions.</p>
+<form method="post" class="row g-2">{% csrf_token %}<input type="hidden" name="action" value="convert"><div class="col-sm-6"><input class="form-control" name="business_name" placeholder="Business name" required></div><div class="col-sm-6"><select class="form-select" name="business_type">{% for k, l in business_types %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div><div class="col-sm-6"><input class="form-control" name="cr_number" placeholder="Commercial register no."></div><div class="col-12"><button class="btn btn-zv">Switch to a business account</button></div></form></div>
+{% else %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="zcard zcard-pad mb-3 d-flex gap-3 align-items-center"><i class="bi bi-shield-check fs-1 text-teal"></i><div><div class="fw-800">{{ buyer.display_name }} in {{ COUNTRY|loc:LANG }}: {% status_tag buyer.status buyer.get_status_display %}</div><div class="small text-muted">{% if buyer.status == 'verified' %}Verified. Your permissions are shown on your account page.{% elif buyer.status == 'pending' %}The Compliance team is reviewing your documents.{% elif buyer.status == 'rejected' %}{{ buyer.status_note }} Correct the documents and upload them again.{% else %}Upload your commercial register, trade licence and the ID of the authorized person.{% endif %}</div></div></div>
+    <div class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Document</th><th>Number</th><th>Expiry</th><th>Status</th></tr></thead><tbody>{% for d in docs %}<tr><td>{{ d.get_doc_type_display }}</td><td>{{ d.number }}</td><td>{{ d.expiry|date:"d M Y"|default:"–" }}</td><td>{% status_tag d.review_status d.get_review_status_display %}{% if d.note %}<div class="small text-muted">{{ d.note }}</div>{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted small">No documents yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+  <div class="col-lg-5"><div class="zcard zcard-pad"><h2 class="fs-5">Upload a document</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "zv/form.html" %}<button class="btn btn-zv">Upload</button></form><p class="small text-faint mt-2 mb-0">Documents are kept private and seen only by Zoovita's Compliance team. We remind you 30 days before one expires.</p></div></div>
+</div>
+{% endif %}
+{% endblock %}

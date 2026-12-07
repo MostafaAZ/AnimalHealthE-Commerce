@@ -1,0 +1,7 @@
+{% extends "seller/auth_base.html" %}
+{% block content %}
+<div class="zcard zcard-pad"><h1 class="fs-3">Sign in to your shop</h1><p class="small text-muted">After your password we send a one-time code to your email.</p>
+<form method="post" action="/seller/login/">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% include "zv/form.html" %}<button class="btn btn-zv w-100">Sign in</button></form>
+<p class="small text-center mt-3 mb-0">Not selling yet? <a href="/seller/apply/">Open a shop on Zoovita</a></p></div>
+{% include "zv/demo_logins.html" %}
+{% endblock %}

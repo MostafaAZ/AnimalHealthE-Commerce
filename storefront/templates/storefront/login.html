@@ -1,0 +1,11 @@
+{% extends "storefront/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="mx-auto" style="max-width:460px">
+  <div class="zcard zcard-pad"><h1 class="fs-3">Sign in</h1><p class="small text-muted">Buy from every verified supplier in {{ COUNTRY.name }}.</p>
+  <form method="post" action="/login/">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% include "zv/form.html" %}<button class="btn btn-zv w-100">Sign in</button></form>
+  <p class="small text-center mt-3 mb-0">New to Zoovita? <a href="/register/">Create an account</a></p>
+  <p class="small text-center text-muted mt-1 mb-0">Selling? <a href="/seller/login/">Seller centre</a></p></div>
+  {% include "zv/demo_logins.html" %}
+</div>
+{% endblock %}

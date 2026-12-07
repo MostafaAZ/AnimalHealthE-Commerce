@@ -1,0 +1,101 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}Order {{ order.reference }}{% endblock %}
+{% block content %}
+<a class="small" href="/orders/"><i class="bi bi-arrow-left"></i> My orders</a>
+<div class="d-flex flex-wrap align-items-center gap-2 mt-2 mb-3">
+  <h1 class="fs-3 m-0">{{ order.reference }}</h1>{% status_tag order.status order.get_status_display %}
+  <span class="text-muted small">{{ order.shop.name }} · placed {{ order.placed_at|date:"d M Y, H:i" }}</span>
+  <form method="post" class="ms-auto">{% csrf_token %}<button name="action" value="reorder" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-repeat"></i> Order again</button></form>
+</div>
+
+{% if order.status not in 'declined cancelled expired' %}
+<div class="zcard zcard-pad mb-3"><div class="d-flex justify-content-between gap-1 text-center small">
+  {% for s in steps %}<div class="flex-fill"><div class="mx-auto mb-1 rounded-circle d-flex align-items-center justify-content-center" style="width:30px;height:30px;{% if s.done %}background:var(--teal);color:#fff{% else %}background:var(--line);color:var(--muted){% endif %}{% if s.current %};box-shadow:0 0 0 4px var(--mint){% endif %}"><i class="bi {% if s.done %}bi-check-lg{% else %}bi-circle{% endif %}"></i></div><span class="{% if s.current %}fw-800{% else %}text-muted{% endif %}">{{ s.label }}</span></div>{% endfor %}
+</div></div>
+{% endif %}
+
+<div class="row g-4">
+<div class="col-lg-8">
+  {# -------- what to do now -------- #}
+  {% if order.status == 'rx_review' %}
+    <div class="note mb-3"><i class="bi bi-file-medical"></i> The shop's responsible pharmacist is reviewing your prescription. The shop then has until {{ order.accept_by|date:"d M H:i" }} to accept.</div>
+  {% elif order.status == 'placed' %}
+    <div class="note note-warn mb-3"><i class="bi bi-hourglass-split"></i> Waiting for {{ order.shop.name }} to accept, {{ order.accept_by|until }}. If it does not, the order is cancelled and nothing is charged.</div>
+  {% elif order.status == 'awaiting_payment' %}
+    <section class="zcard zcard-pad mb-3" style="border-color:var(--coral)">
+      <h2 class="fs-5"><i class="bi bi-bank text-coral"></i> Pay by bank transfer</h2>
+      {% if order.payment.status == 'submitted' %}<div class="note note-mint"><i class="bi bi-check-circle"></i> Receipt uploaded {{ order.payment.submitted_at|date:"d M H:i" }}. {{ order.shop.name }} will confirm it within 24 hours.</div>
+      {% else %}
+        <p class="small text-muted">Transfer the amount to the shop's account and upload the receipt {{ order.pay_by|until }} (by {{ order.pay_by|date:"d M Y H:i" }}), or the order expires and the stock is released.</p>
+        <dl class="kv mb-3"><dt>Amount</dt><dd class="fs-5 fw-800">{{ order.total|money:COUNTRY }}</dd><dt>Bank</dt><dd>{{ order.shop.bank_name }}</dd><dt>Account name</dt><dd>{{ order.shop.bank_account_name }}</dd><dt>IBAN</dt><dd><code class="fs-6">{{ order.shop.iban }}</code></dd><dt>Reference</dt><dd><code class="fs-6">{{ order.reference }}</code></dd></dl>
+        {% if order.payment.status == 'rejected' %}<div class="note note-coral mb-2"><i class="bi bi-x-circle"></i> Your receipt was rejected: {{ order.payment.reject_reason }}. You can upload a corrected receipt once.</div>{% endif %}
+        <form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="receipt">{% include "zv/form.html" with form=receipt_form %}<button class="btn btn-coral">Upload receipt</button></form>
+      {% endif %}
+    </section>
+  {% elif order.status == 'accepted' %}
+    <div class="note note-mint mb-3"><i class="bi bi-box-seam"></i> Accepted and being prepared. Pay <b>{{ order.total|money:COUNTRY }}</b> in cash when it arrives.</div>
+  {% elif order.status == 'paid' %}
+    <div class="note note-mint mb-3"><i class="bi bi-box-seam"></i> Payment confirmed. {{ order.shop.name }} is preparing your order.</div>
+  {% elif order.status == 'dispatched' %}
+    <section class="zcard zcard-pad mb-3"><h2 class="fs-5"><i class="bi bi-truck text-teal"></i> On the way</h2>
+      <p class="mb-2">With <b>{{ order.courier }}</b>{% if order.tracking %}, tracking <code>{{ order.tracking }}</code>{% endif %}. Expected within {{ order.delivery_hours|hours_label|lower }} of dispatch.</p>
+      <div class="note mb-3">Give the driver this delivery code: <span class="fs-4 fw-800 ms-2" style="letter-spacing:4px">{{ order.delivery_code }}</span>{% if order.payment_method == 'cod' %}<br>Pay <b>{{ order.total|money:COUNTRY }}</b> in cash.{% endif %}</div>
+      <form method="post">{% csrf_token %}<button name="action" value="delivered" class="btn btn-zv">I received my order</button></form>
+    </section>
+  {% elif order.status == 'declined' or order.status == 'cancelled' or order.status == 'expired' %}
+    <div class="note note-coral mb-3"><i class="bi bi-x-circle"></i> {{ order.get_status_display }}{% if order.close_reason %}: {{ order.close_reason }}{% endif %}. Any reserved stock was released.</div>
+  {% endif %}
+
+  {% if order.cancel_requested %}<div class="note note-warn mb-3">You asked to cancel this order. Waiting for the shop's answer.</div>{% endif %}
+
+  {% if rx %}<div class="zcard zcard-pad mb-3 small"><b><i class="bi bi-file-medical"></i> Prescription</b> from {{ rx.vet_name }} (licence {{ rx.vet_licence }}) for {{ rx.animal }}: {% status_tag rx.decision rx.get_decision_display %}{% if rx.note %} · {{ rx.note }}{% endif %}</div>{% endif %}
+
+  <section class="zcard mb-3"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">Items</h2></div>
+    <div class="table-wrap"><table class="table table-zv"><thead><tr><th>Product</th><th>Lot and expiry</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead><tbody>
+    {% for l in lines %}<tr class="{% if not l.qty %}text-decoration-line-through text-muted{% endif %}"><td><span class="fw-bold">{{ l.listing.product|pname:LANG }}</span><div class="d-flex flex-wrap gap-1 mt-1">{% if l.deal %}<span class="tag tag-exp">Deal</span>{% endif %}{% if l.rx_only %}<span class="tag tag-rx">Rx</span>{% endif %}{% if l.cold_chain %}<span class="tag tag-cold"><i class="bi bi-snow"></i></span>{% endif %}</div>{% if l.cancelled_qty %}<div class="small text-coral">{{ l.cancelled_qty }} removed by the seller</div>{% endif %}</td>
+      <td class="small">{% for r in l.reservations.all %}{% if r.status != 'released' %}Lot {{ r.batch.lot_no }}, exp. {{ r.batch.expiry_date|date:"M Y" }} ({{ r.qty }})<br>{% endif %}{% endfor %}</td>
+      <td class="text-end">{{ l.qty }}</td><td class="text-end">{% if l.deal %}<div class="was">{{ l.regular_price|money:COUNTRY }}</div>{% endif %}{{ l.unit_price|money:COUNTRY }}</td><td class="text-end fw-bold">{{ l.line_total|money:COUNTRY }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <div class="zcard-pad pt-2 small">
+      <div class="d-flex justify-content-between"><span class="text-muted">Subtotal</span><span>{{ order.subtotal|money:COUNTRY }}</span></div>
+      <div class="d-flex justify-content-between"><span class="text-muted">Delivery to {{ order.area|loc:LANG }}</span><span>{{ order.delivery_fee|money:COUNTRY }}</span></div>
+      {% if COUNTRY.vat_rate %}<div class="d-flex justify-content-between"><span class="text-muted">VAT included</span><span>{{ order.vat|money:COUNTRY }}</span></div>{% endif %}
+      {% if order.savings %}<div class="d-flex justify-content-between text-teal"><span>You saved</span><span>{{ order.savings|money:COUNTRY }}</span></div>{% endif %}
+      <div class="d-flex justify-content-between fs-5 fw-800 mt-1"><span>Total</span><span>{{ order.total|money:COUNTRY }}</span></div>
+      {% if order.invoice %}<a class="btn btn-ghost btn-sm mt-2" href="/orders/{{ order.reference }}/invoice/"><i class="bi bi-file-earmark-pdf"></i> Invoice {{ order.invoice.number }}</a>{% endif %}
+    </div>
+  </section>
+
+  {% if order.status == 'delivered' %}
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Something wrong?</h2>
+    <p class="small text-muted">You can ask for a return within {{ return_days }} days of delivery. Prescription-only and cold-chain products can only be returned if wrong, damaged, defective or expired on arrival.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="return">{% include "zv/form.html" with form=return_form %}<button class="btn btn-ghost">Request a return</button></form>
+  </section>{% endif %}
+  {% for r in returns %}<div class="zcard zcard-pad mb-3 small"><b>Return request</b> · {{ r.get_reason_display }} · {% status_tag r.status r.get_status_display %}{% if r.resolution %} · {{ r.resolution|capfirst }}{% endif %}{% if r.decision_note %}<div class="text-muted mt-1">{{ r.decision_note }}</div>{% endif %}</div>{% endfor %}
+  {% if can_dispute %}<section class="zcard zcard-pad mb-3"><h2 class="fs-6">Open a dispute</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="dispute"><textarea class="form-control mb-2" name="reason" rows="2" placeholder="What went wrong?" required></textarea><button class="btn btn-danger-soft btn-sm">Ask Zoovita support to mediate</button></form></section>{% endif %}
+  {% for d in disputes %}<div class="zcard zcard-pad mb-3 small"><b>Dispute</b> {% status_tag d.status %} · {{ d.reason }}{% if d.outcome_note %}<div class="mt-1">Outcome: {{ d.outcome_note }}</div>{% endif %}</div>{% endfor %}
+
+  {% if order.status == 'completed' or order.status == 'delivered' %}{% if not order.review %}
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Rate this order</h2>
+    <form method="post" class="row g-2">{% csrf_token %}<input type="hidden" name="action" value="review">
+      <div class="col-sm-6"><label class="form-label">The shop</label><select class="form-select" name="shop_rating">{% for i in "54321"|make_list %}<option value="{{ i }}">{{ i }} ★</option>{% endfor %}</select></div>
+      <div class="col-sm-6"><label class="form-label">The products</label><select class="form-select" name="product_rating">{% for i in "54321"|make_list %}<option value="{{ i }}">{{ i }} ★</option>{% endfor %}</select></div>
+      <div class="col-12"><textarea class="form-control" name="text" rows="2" placeholder="Tell other buyers about your experience"></textarea></div>
+      <div class="col-12"><button class="btn btn-zv btn-sm">Submit review</button></div></form>
+  </section>{% else %}<div class="zcard zcard-pad mb-3 small"><b>Your review:</b> shop {{ order.review.shop_rating }} ★, products {{ order.review.product_rating }} ★. {{ order.review.text }}{% if order.review.shop_reply %}<div class="text-muted mt-1"><i class="bi bi-reply"></i> {{ order.shop.name }}: {{ order.review.shop_reply }}</div>{% endif %}</div>{% endif %}{% endif %}
+
+  <section class="zcard zcard-pad" id="messages"><h2 class="fs-5">Messages with {{ order.shop.name }}</h2>
+    {% for m in thread %}<div class="d-flex mb-2 {% if not m.from_shop %}justify-content-end{% endif %}"><div class="p-2 px-3 rounded-4 small" style="max-width:80%;background:{% if m.from_shop %}var(--mint){% else %}var(--sand){% endif %}">{{ m.body }}<div class="text-faint" style="font-size:11px">{{ m.at|date:"d M H:i" }}</div></div></div>{% empty %}<p class="small text-muted">No messages yet.</p>{% endfor %}
+    <form method="post" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="action" value="message"><input class="form-control" name="body" placeholder="Write to the shop" required><button class="btn btn-zv"><i class="bi bi-send"></i></button></form>
+  </section>
+</div>
+
+<div class="col-lg-4">
+  <div class="zcard zcard-pad mb-3 small"><h2 class="fs-6">Delivery</h2><p class="mb-1">{{ order.address_text }}</p><p class="text-muted mb-0">{{ order.contact_phone }}</p></div>
+  <div class="zcard zcard-pad mb-3 small"><h2 class="fs-6">Payment</h2><p class="mb-1">{{ order.get_payment_method_display }} · {% status_tag order.payment.status order.payment.get_status_display %}</p>{% if order.payment.receipt %}<a href="/orders/{{ order.reference }}/receipt/">View uploaded receipt</a>{% endif %}</div>
+  {% if order.status in 'placed rx_review' %}<div class="zcard zcard-pad mb-3"><form method="post">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="btn btn-danger-soft w-100" onclick="return confirm('Cancel this order?')">Cancel order</button></form><p class="small text-muted mt-2 mb-0">Free before the shop accepts.</p></div>
+  {% elif order.status in 'accepted awaiting_payment paid' and not order.cancel_requested %}<div class="zcard zcard-pad mb-3"><form method="post">{% csrf_token %}<input type="hidden" name="action" value="request_cancel"><input class="form-control form-control-sm mb-2" name="reason" placeholder="Reason" required><button class="btn btn-ghost w-100 btn-sm">Ask the shop to cancel</button></form></div>{% endif %}
+  <div class="zcard zcard-pad small"><h2 class="fs-6">Timeline</h2><ul class="timeline">{% for e in events %}<li><div class="fw-bold">{{ e.text }}</div><div class="when">{{ e.at|date:"d M Y, H:i" }}</div></li>{% endfor %}</ul></div>
+</div>
+</div>
+{% endblock %}

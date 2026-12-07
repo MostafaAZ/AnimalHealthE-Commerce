@@ -1,0 +1,23 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}{{ listing.product.name_en }}{% endblock %}
+{% block heading %}{{ listing.product.name_en }}{% endblock %}
+{% block sub %}<div class="small text-muted">{{ listing.product.pack_size }} · {{ listing.product.registration_no }} · available <b class="text-body">{{ listing.available }}</b>{% if listing.fefo_expiry %} · next expiry {{ listing.fefo_expiry|date:"d M Y" }}{% endif %}</div>{% endblock %}
+{% block content %}
+{% if listing.hidden_reason %}<div class="note note-coral mb-3">Hidden by Zoovita Compliance: {{ listing.hidden_reason }}</div>{% endif %}
+<div class="row g-3">
+<div class="col-xl-8">
+  <section class="zcard mb-3"><div class="zcard-pad pb-2"><h2 class="fs-5 m-0">Batches</h2><p class="small text-muted m-0">Each lot is kept separately. Batches below the minimum shelf life ({{ cutoff|date:"d M Y" }}) are not sold.</p></div>
+  <div class="table-wrap"><table class="table table-zv"><thead><tr><th>Lot</th><th>Expiry</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th>Status</th><th>Location</th><th style="width:250px">Adjust</th></tr></thead><tbody>
+  {% for b in batches %}<tr><td class="fw-bold">{{ b.lot_no }}</td><td>{{ b.expiry_date|date:"d M Y" }}<div class="small text-muted">{{ b.expiry_date|expiry_label }}</div></td><td class="text-end">{{ b.qty_on_hand }}</td><td class="text-end">{{ b.qty_reserved }}</td>
+  <td>{% status_tag b.status b.get_status_display %}{% if b.expiry_date < cutoff and b.status != 'expired' %} <span class="tag tag-grey">Not sellable</span>{% endif %}{% for d in b.deals.all %}{% if d.status == 'active' %} <span class="tag tag-deal">Deal {{ d.qty_left }}</span>{% endif %}{% endfor %}
+    {% if b.status == 'near_expiry' and b.expiry_date >= cutoff %}<a class="small d-block" href="/seller/deals/new/{{ b.pk }}/">Post a deal</a>{% endif %}</td><td class="small">{{ b.location }}</td>
+  <td>{% if b.status != 'expired' %}<form method="post" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="action" value="adjust"><input type="hidden" name="batch" value="{{ b.pk }}"><input class="form-control form-control-sm" style="width:70px" name="qty" type="number" min="0" value="{{ b.qty_on_hand }}"><select class="form-select form-select-sm" name="reason">{% for k, l in reasons %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select><button class="btn btn-ghost btn-sm">Save</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty"><i class="bi bi-box"></i>No batches yet: buyers cannot order this product until you record one.</div></td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <section class="zcard"><div class="zcard-pad pb-2"><h2 class="fs-6 m-0">Stock movements</h2></div><div class="table-wrap"><table class="table table-zv small"><tbody>{% for m in moves %}<tr><td>{{ m.at|date:"d M H:i" }}</td><td>Lot {{ m.batch.lot_no }}</td><td>{{ m.get_kind_display }}{% if m.reason %} · {{ m.get_reason_display }}{% endif %}</td><td class="text-end fw-bold">{{ m.qty|stringformat:"+d" }}</td><td>{{ m.reference }}</td><td class="text-muted">{{ m.user|default:"" }}</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+<div class="col-xl-4">
+  <section class="zcard zcard-pad mb-3"><h2 class="fs-5">Price and limits</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="listing">{% include "zv/form.html" %}<button class="btn btn-zv">Save</button></form></section>
+  <section class="zcard zcard-pad"><h2 class="fs-5">Record a batch</h2><form method="post">{% csrf_token %}<input type="hidden" name="action" value="batch">{% include "zv/form.html" with form=bform %}<button class="btn btn-zv">Record batch</button></form></section>
+</div></div>
+{% endblock %}

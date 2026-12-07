@@ -1,0 +1,40 @@
+from django.urls import path
+
+from core import views as core
+from . import views as v
+
+urlpatterns = [
+    path("", v.home),
+    path("choose-country/", v.choose_country),
+    path("area/", v.set_area),
+    path("lang/<str:code>/", core.set_language),
+    path("manifest.webmanifest", core.manifest),
+    path("sw.js", core.service_worker),
+    path("offline/", core.offline),
+    path("search/", v.search),
+    path("deals/", v.deals),
+    path("p/<int:pk>/", v.product),
+    path("suppliers/", v.suppliers),
+    path("s/<slug:slug>/", v.supplier),
+    path("advisor/", v.advisor),
+    path("saved/toggle/", v.toggle_saved),
+    path("cart/", v.cart),
+    path("cart/add/", v.cart_add),
+    path("cart/<int:pk>/", v.cart_update),
+    path("checkout/", v.checkout),
+    path("checkout/done/<str:ref>/", v.checkout_done),
+    path("orders/", v.orders),
+    path("orders/<str:ref>/", v.order_detail),
+    path("orders/<str:ref>/<str:kind>/", v.order_file),
+    path("account/", v.account),
+    path("account/profile/", v.profile),
+    path("account/addresses/", v.addresses),
+    path("account/verification/", v.verification),
+    path("account/saved/", v.saved),
+    path("account/notifications/", v.notifications),
+    path("account/messages/", v.inbox),
+    path("account/messages/<slug:slug>/", v.thread),
+    path("login/", v.login_view),
+    path("register/", v.register),
+    path("logout/", v.logout_view),
+]

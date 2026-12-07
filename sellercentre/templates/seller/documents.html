@@ -1,0 +1,10 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}Documents{% endblock %}
+{% block heading %}Licences and documents{% endblock %}
+{% block content %}
+{% include "seller/shop_nav.html" %}
+<div class="row g-3"><div class="col-xl-7"><div class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Document</th><th>Number</th><th>Expiry</th><th>Status</th></tr></thead><tbody>
+{% for d in docs %}<tr><td>{{ d.get_doc_type_display }}</td><td>{{ d.number }}</td><td>{{ d.expiry|date:"d M Y"|default:"–" }}</td><td>{% status_tag d.review_status d.get_review_status_display %}{% if d.note %}<div class="small text-muted">{{ d.note }}</div>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+<div class="col-xl-5"><div class="zcard zcard-pad"><h2 class="fs-5">Upload a renewed document</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "zv/form.html" %}<button class="btn btn-zv">Upload</button></form></div></div></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% load zv %}{% with p=listing.product %}
+<a class="pcard" href="/p/{{ p.pk }}/{% if deal %}?deal={{ deal.pk }}{% endif %}">
+  <span class="pimg" style="background:{{ p.category|tint_bg }};color:{{ p.category|tint_ink }}">
+    <i class="bi {{ p.category.icon }}"></i>
+    {% if deal %}<span class="tag tag-deal">{{ deal.available }} left</span>
+    {% elif listing.low_stock %}<span class="tag tag-exp">{{ listing.available }} left</span>{% endif %}
+    {% if p.rx_only %}<span class="tag tag-rx" style="{% if deal or listing.low_stock %}top:40px{% endif %}"><i class="bi bi-file-medical"></i> Rx</span>
+    {% elif p.business_only %}<span class="tag tag-biz" style="{% if deal or listing.low_stock %}top:40px{% endif %}"><i class="bi bi-briefcase"></i> Business</span>{% endif %}
+    {% if p.cold_chain %}<span class="tag tag-cold" style="position:absolute;top:10px;inset-inline-end:10px;inset-inline-start:auto"><i class="bi bi-snow"></i></span>{% endif %}
+  </span>
+  <span class="pbody">
+    <span class="pname">{{ p|pname:LANG }}</span>
+    <span class="pseller">{{ listing.shop.name }} · {{ p.pack_size }}</span>
+    <span class="pfoot">
+      {% if deal %}
+        <span class="tag tag-exp">{{ deal.batch.expiry_date|expiry_label }}</span>
+        <span class="d-flex flex-column align-items-end ms-auto"><span class="was">{{ listing.price|money:COUNTRY }}</span><span class="price deal">{{ deal.price|money:COUNTRY }}</span></span>
+      {% else %}
+        {% if listing.available %}<span class="tag tag-grey" title="Expiry date of the batch you will receive">{{ listing.fefo_expiry|date:"M Y" }}</span>{% else %}<span class="tag tag-grey">Out of stock</span>{% endif %}
+        <span class="price ms-auto">{{ listing.price|money:COUNTRY }}</span>
+      {% endif %}
+    </span>
+  </span>
+</a>{% endwith %}

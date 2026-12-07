@@ -1,0 +1,9 @@
+{% extends "storefront/base.html" %}
+{% block title %}{{ shop.name }}{% endblock %}
+{% block content %}
+<a class="small" href="/account/messages/"><i class="bi bi-arrow-left"></i> Messages</a>
+<h1 class="fs-4 my-2">{{ shop.name }}</h1>
+<div class="zcard zcard-pad" style="max-width:760px">
+{% for m in msgs %}<div class="d-flex mb-2 {% if not m.from_shop %}justify-content-end{% endif %}"><div class="p-2 px-3 rounded-4 small" style="max-width:80%;background:{% if m.from_shop %}var(--mint){% else %}var(--sand){% endif %}">{% if m.order %}<a class="d-block small" href="/orders/{{ m.order.reference }}/">{{ m.order.reference }}</a>{% endif %}{{ m.body }}<div class="text-faint" style="font-size:11px">{{ m.at|date:"d M H:i" }}</div></div></div>{% empty %}<p class="small text-muted">Ask about a product, stock or delivery.</p>{% endfor %}
+<form method="post" class="d-flex gap-2 mt-3">{% csrf_token %}<input class="form-control" name="body" placeholder="Write a message" required autofocus><button class="btn btn-zv"><i class="bi bi-send"></i></button></form></div>
+{% endblock %}

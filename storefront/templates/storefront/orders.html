@@ -1,0 +1,12 @@
+{% extends "storefront/base.html" %}{% load zv %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1 class="fs-3 mb-3">My orders</h1>
+<div class="nav-tabs-zv"><a href="?tab=open" class="{% if tab == 'open' %}active{% endif %}">Open</a><a href="?tab=past" class="{% if tab == 'past' %}active{% endif %}">Past</a><a href="?tab=all" class="{% if tab == 'all' %}active{% endif %}">All</a></div>
+{% for o in orders %}<a class="zcard shop-row text-reset mb-2" href="/orders/{{ o.reference }}/">
+  <span class="shop-logo" style="background:{{ o.shop.color }}">{{ o.shop.initials }}</span>
+  <span class="mw-0 flex-grow-1"><span class="fw-800 d-block">{{ o.shop.name }}</span><span class="small text-muted d-block">{{ o.reference }} · {{ o.placed_at|date:"d M Y" }} · {{ o.lines.all|length }} line(s) · {{ o.get_payment_method_display }}</span>
+  {% if o.status == 'awaiting_payment' and o.payment.status != 'submitted' %}<span class="small text-coral fw-bold">Upload your transfer receipt {{ o.pay_by|until }}</span>{% endif %}</span>
+  <span class="text-end"><span class="d-block fw-800">{{ o.total|money:COUNTRY }}</span>{% status_tag o.status o.get_status_display %}</span>
+</a>{% empty %}<div class="zcard empty"><i class="bi bi-box-seam"></i>No orders here yet.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,1 @@
+{% if messages %}<div class="mb-3">{% for m in messages %}<div class="alert alert-{{ m.tags|default:'info' }} py-2 px-3 mb-2 d-flex gap-2 align-items-start"><i class="bi {% if m.tags == 'success' %}bi-check-circle{% elif m.tags == 'error' %}bi-exclamation-circle{% else %}bi-info-circle{% endif %} mt-1"></i><div>{{ m }}</div></div>{% endfor %}</div>{% endif %}

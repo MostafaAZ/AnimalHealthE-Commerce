@@ -1,0 +1,15 @@
+{% extends "seller/base.html" %}{% load zv %}
+{% block title %}Orders{% endblock %}
+{% block heading %}Orders{% endblock %}
+{% block content %}
+<div class="nav-tabs-zv">{% for k, l, n in tabs %}<a href="?tab={{ k }}" class="{% if tab == k %}active{% endif %}">{{ l }}{% if n and k != 'all' %}<span class="n">{{ n }}</span>{% endif %}</a>{% endfor %}</div>
+<div class="zcard"><div class="table-wrap"><table class="table table-zv"><thead><tr><th>Order</th><th>Buyer</th><th>Status</th><th>Payment</th><th class="text-end">Total</th><th>Due</th></tr></thead><tbody>
+{% for o in orders %}<tr><td><a class="fw-bold" href="/seller/orders/{{ o.reference }}/">{{ o.reference }}</a><div class="small text-muted">{{ o.placed_at|date:"d M H:i" }}</div></td>
+<td>{{ o.buyer.display_name }}<div class="small text-muted">{{ o.buyer.get_kind_display }}{% if o.buyer.is_verified %} · verified{% endif %} · {{ o.area|loc:LANG }}</div></td>
+<td>{% status_tag o.status o.get_status_display %}{% if o.cancel_requested %} <span class="tag tag-exp">Cancel requested</span>{% endif %}</td>
+<td class="small">{{ o.get_payment_method_display }}<div>{% status_tag o.payment.status o.payment.get_status_display %}</div></td>
+<td class="text-end fw-bold">{{ o.total|money:COUNTRY }}</td>
+<td class="small">{% if o.status == 'placed' or o.status == 'rx_review' %}Accept {{ o.accept_by|until }}{% elif o.status == 'awaiting_payment' %}Pay {{ o.pay_by|until }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty"><i class="bi bi-inbox"></i>Nothing here.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
